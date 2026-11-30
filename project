@@ -120,3 +120,9 @@ entry_finder6.place(x=w/2, y = 260, anchor=N)
 
 
 win.mainloop()
+
+#psql
+@echo off
+chcp 1251 >nul
+set PGCLIENTENCODING=WIN1251
+путь -U postgres -d WOD
