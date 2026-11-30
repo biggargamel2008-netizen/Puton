@@ -1,78 +1,13 @@
-#клиент=================================================================================
 import psycopg as ps
 from tkinter import *
 from tkinter import ttk
+
 """Создание окна"""
 win = Tk()
 win.title("client")
 win.geometry("500x500")
 
-connect=ps.connect(dbname="WOD",
-                 host="127.0.0.1",
-                 user="postgres",
-                 password="110299",
-                 port="5432")
-connect.autocommit = True
-
-
-"""Все таблицы базы"""
-def btables():
-    curs = connect.cursor()
-    curs.execute("""
-        SELECT table_name
-        FROM information_schema.tables
-        WHERE table_schema = 'public'
-        ORDER BY table_name;
-        """)
-    tabliki = curs.fetchall()
-    return tabliki
-
-
-"""Выбранная таблица"""
-znach=[]
-trew1 = ttk.Treeview(show="headings")
-def selected(event):
-    slct = combox1.get()
-    print(slct)
-    curs = connect.cursor()
-    curs.execute(f"""
-        SELECT * FROM {slct}
-        """)
-    rowiki = curs.fetchall()
-    headres = [namiki.name for namiki in curs.description]
-    """Таблица значений"""
-    trew1.delete(*trew1.get_children())
-    trew1.place(x=160, y=0)
-    trew1["columns"] = headres
-
-    for col in headres:
-        trew1.heading(col, text=col)
-        trew1.column(col, width=120, anchor="w")
-    for row in rowiki:
-        trew1.insert("", "end", values=row)
-
-"""Все таблицы"""
-tables = btables()
-combox1 = ttk.Combobox(values=tables)
-combox1.pack(anchor=NW)
-combox1.bind("<<ComboboxSelected>>", selected)
-
-
-win.mainloop()
-
-
-#сам проект=================================================================================
-
-
-import psycopg as ps
-from tkinter import *
-from tkinter import ttk
-"""Создание окна"""
-win = Tk()
-win.title("client")
-win.geometry("500x500")
-
-connect=ps.connect(dbname="WOD",
+connect=ps.connect(dbname="wod",
                  host="127.0.0.1",
                  user="postgres",
                  password="110299",
@@ -83,12 +18,21 @@ ntbook.pack(expand=True, fill=BOTH)
 
 frame1 = ttk.Frame(ntbook)
 frame2 = ttk.Frame(ntbook)
+frame3 = ttk.Frame(frame2)
 
 frame1.pack(fill=BOTH, expand=True)
 frame2.pack(fill=BOTH, expand=True)
+frame3.pack(fill=BOTH, expand=True)
 
-ntbook.add(frame1, text='employer')
-ntbook.add(frame2, text='finder')
+ntbook.add(frame1, text='Работодатель')
+ntbook.add(frame2, text='Искатель')
+"""подвкладки"""
+pod_not = ttk.Notebook(frame2)
+pod_not.place(x=90,y=0)
+
+pod_frame1 = ttk.Frame(pod_not)
+
+pod_not.add(pod_frame1, text="Резюме")
 
 """ИСКАТЕЛЬ"""
 frame2.update_idletasks()
@@ -96,7 +40,7 @@ w = win.winfo_width()
 h = win.winfo_height()
 
 
-
+"""РЕГИСТРАЦИЯ"""
 label_finder1 = Label(frame2, text="Регистрация")
 label_finder1.place(x=w/2, y = 20, anchor=N)
 
@@ -118,11 +62,54 @@ entry_finder5.place(x=w/2, y = 220, anchor=N)
 entry_finder6 = ttk.Entry(frame2)
 entry_finder6.place(x=w/2, y = 260, anchor=N)
 
+label_finder2 = Label(frame2, text="Фамилия")
+label_finder2.place(x=129, y = 58, anchor=N)
+
+label_finder3 = Label(frame2, text="Имя")
+label_finder3.place(x=129, y = 100, anchor=N)
+
+label_finder4 = Label(frame2, text="Отчество")
+label_finder4.place(x=129, y = 140, anchor=N)
+
+label_finder5 = Label(frame2, text="Номер телефона")
+label_finder5.place(x=121, y = 180, anchor=N)
+
+label_finder6 = Label(frame2, text="Электронная почта")
+label_finder6.place(x=115, y = 220, anchor=N)
+
+label_finder7 = Label(frame2, text="Пароль")
+label_finder7.place(x=129, y = 260, anchor=N)
+
+
+"""ДОБАВКА ДАННЫХ"""
+def regs_usr():
+    curs = connect.cursor()
+
+    surname = entry_finder1.get().strip()
+    name = entry_finder2.get().strip()
+    patronymic = entry_finder3.get().strip()
+    phone = entry_finder4.get().strip()
+    email = entry_finder5.get().strip()
+    password = entry_finder6.get().strip()
+
+    psql = """
+    INSERT INTO users(surname, name, patronymic, phone, email, password)
+    VALUES(%s,%s,%s,%s,%s,%s)
+    """
+    curs.execute(psql,(surname, name, patronymic, phone, email, password))
+    connect.commit()
+    """Очистка"""
+    entry_finder1.delete(0, 'end')
+    entry_finder2.delete(0, 'end')
+    entry_finder3.delete(0, 'end')
+    entry_finder4.delete(0, 'end')
+    entry_finder5.delete(0, 'end')
+    entry_finder6.delete(0, 'end')
+
+
+baton_finder1 = Button(frame2, text="Зарегестрироваться", command=regs_usr)
+baton_finder1.place(x=180, y=320)
+
+
 
 win.mainloop()
-
-#psql
-@echo off
-chcp 1251 >nul
-set PGCLIENTENCODING=WIN1251
-путь -U postgres -d WOD
