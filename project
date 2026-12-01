@@ -109,43 +109,21 @@ def vikl_regist():
     baton_finder1.place_forget()
 
 def vkl_regist():
-    label_finder1 = Label(frame2, text="Регистрация")
+
     label_finder1.place(x=w / 2, y=20, anchor=N)
-
-    entry_finder1 = ttk.Entry(frame2)
+    
     entry_finder1.place(x=w / 2, y=60, anchor=N)
-
-    entry_finder2 = ttk.Entry(frame2)
     entry_finder2.place(x=w / 2, y=100, anchor=N)
-
-    entry_finder3 = ttk.Entry(frame2)
     entry_finder3.place(x=w / 2, y=140, anchor=N)
-
-    entry_finder4 = ttk.Entry(frame2)
     entry_finder4.place(x=w / 2, y=180, anchor=N)
-
-    entry_finder5 = ttk.Entry(frame2)
     entry_finder5.place(x=w / 2, y=220, anchor=N)
-
-    entry_finder6 = ttk.Entry(frame2)
     entry_finder6.place(x=w / 2, y=260, anchor=N)
 
-    label_finder2 = Label(frame2, text="Фамилия")
     label_finder2.place(x=129, y=58, anchor=N)
-
-    label_finder3 = Label(frame2, text="Имя")
     label_finder3.place(x=129, y=100, anchor=N)
-
-    label_finder4 = Label(frame2, text="Отчество")
     label_finder4.place(x=129, y=140, anchor=N)
-
-    label_finder5 = Label(frame2, text="Номер телефона")
     label_finder5.place(x=121, y=180, anchor=N)
-
-    label_finder6 = Label(frame2, text="Электронная почта")
     label_finder6.place(x=115, y=220, anchor=N)
-
-    label_finder7 = Label(frame2, text="Пароль")
     label_finder7.place(x=129, y=260, anchor=N)
 
 
@@ -190,7 +168,7 @@ def vnutr_kick(event):
         if_vnutr_run = False
         return
     if pod_not.select() == str(pod_frame1):
-        
+
         vikl_regist()
 pod_not.bind("<<NotebookTabChanged>>", vnutr_kick)
 
