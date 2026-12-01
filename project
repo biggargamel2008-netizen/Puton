@@ -126,7 +126,7 @@ def vkl_regist():
     label_finder6.place(x=115, y=220, anchor=N)
     label_finder7.place(x=129, y=260, anchor=N)
 
-
+     baton_finder1.place(x=180, y=320)
 """ЗАПОЛНЕНИЕ РЕЗЮМЕ"""
 
 
