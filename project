@@ -2,9 +2,11 @@ import psycopg as ps
 from tkinter import *
 from tkinter import ttk
 
+from debugpy.common.timestamp import current
+
 """Создание окна"""
 win = Tk()
-win.title("client")
+win.title("WOD")
 win.geometry("500x500")
 
 connect=ps.connect(dbname="wod",
@@ -31,8 +33,15 @@ pod_not = ttk.Notebook(frame2)
 pod_not.place(x=90,y=0)
 
 pod_frame1 = ttk.Frame(pod_not)
+pod_frame2 = ttk.Frame(pod_not)
 
 pod_not.add(pod_frame1, text="Резюме")
+pod_not.add(pod_frame2, text="Результат")
+#pod_not.tab(0, state='disabled')  ПОТОМ СНОВА ВКЛЮЧУ
+
+
+
+
 
 """ИСКАТЕЛЬ"""
 frame2.update_idletasks()
@@ -81,8 +90,72 @@ label_finder7 = Label(frame2, text="Пароль")
 label_finder7.place(x=129, y = 260, anchor=N)
 
 
+def vikl_regist():
+    label_finder1.place_forget()
+    label_finder2.place_forget()
+    label_finder3.place_forget()
+    label_finder4.place_forget()
+    label_finder5.place_forget()
+    label_finder6.place_forget()
+    label_finder7.place_forget()
+
+    entry_finder1.place_forget()
+    entry_finder2.place_forget()
+    entry_finder3.place_forget()
+    entry_finder4.place_forget()
+    entry_finder5.place_forget()
+    entry_finder6.place_forget()
+
+    baton_finder1.place_forget()
+
+def vkl_regist():
+    label_finder1 = Label(frame2, text="Регистрация")
+    label_finder1.place(x=w / 2, y=20, anchor=N)
+
+    entry_finder1 = ttk.Entry(frame2)
+    entry_finder1.place(x=w / 2, y=60, anchor=N)
+
+    entry_finder2 = ttk.Entry(frame2)
+    entry_finder2.place(x=w / 2, y=100, anchor=N)
+
+    entry_finder3 = ttk.Entry(frame2)
+    entry_finder3.place(x=w / 2, y=140, anchor=N)
+
+    entry_finder4 = ttk.Entry(frame2)
+    entry_finder4.place(x=w / 2, y=180, anchor=N)
+
+    entry_finder5 = ttk.Entry(frame2)
+    entry_finder5.place(x=w / 2, y=220, anchor=N)
+
+    entry_finder6 = ttk.Entry(frame2)
+    entry_finder6.place(x=w / 2, y=260, anchor=N)
+
+    label_finder2 = Label(frame2, text="Фамилия")
+    label_finder2.place(x=129, y=58, anchor=N)
+
+    label_finder3 = Label(frame2, text="Имя")
+    label_finder3.place(x=129, y=100, anchor=N)
+
+    label_finder4 = Label(frame2, text="Отчество")
+    label_finder4.place(x=129, y=140, anchor=N)
+
+    label_finder5 = Label(frame2, text="Номер телефона")
+    label_finder5.place(x=121, y=180, anchor=N)
+
+    label_finder6 = Label(frame2, text="Электронная почта")
+    label_finder6.place(x=115, y=220, anchor=N)
+
+    label_finder7 = Label(frame2, text="Пароль")
+    label_finder7.place(x=129, y=260, anchor=N)
+
+
+"""ЗАПОЛНЕНИЕ РЕЗЮМЕ"""
+
+
+
 """ДОБАВКА ДАННЫХ"""
 def regs_usr():
+    global current_usr
     curs = connect.cursor()
 
     surname = entry_finder1.get().strip()
@@ -106,10 +179,36 @@ def regs_usr():
     entry_finder5.delete(0, 'end')
     entry_finder6.delete(0, 'end')
 
+    pod_not.tab(0, state='normal')
 
-baton_finder1 = Button(frame2, text="Зарегестрироваться", command=regs_usr)
+#Проверка на нажатие резюме
+if_vnutr_run = True
+def vnutr_kick(event):
+    global if_vnutr_run
+
+    if if_vnutr_run:
+        if_vnutr_run = False
+        return
+    if pod_not.select() == str(pod_frame1):
+        
+        vikl_regist()
+pod_not.bind("<<NotebookTabChanged>>", vnutr_kick)
+
+if_vnesh_run = True
+def vnesh_kick(event):
+    global if_vnesh_run
+
+    if if_vnesh_run:
+        if_vnesh_run = False
+        return
+    if ntbook.select() == str(frame2):
+
+        vkl_regist()
+ntbook.bind("<<NotebookTabChanged>>", vnesh_kick)
+
+
+baton_finder1 = Button(frame2, text="Зарегистрироваться", command=regs_usr)
 baton_finder1.place(x=180, y=320)
-
 
 
 win.mainloop()
