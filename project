@@ -18,29 +18,28 @@ connect=ps.connect(dbname="wod",
 ntbook = ttk.Notebook()
 ntbook.pack(expand=True, fill=BOTH)
 
-frame1 = ttk.Frame(ntbook)
-frame2 = ttk.Frame(ntbook)
-frame3 = ttk.Frame(frame2)
+frame1 = ttk.Frame(ntbook)# Работодатель
+frame2 = ttk.Frame(ntbook)# Искатель
 
 frame1.pack(fill=BOTH, expand=True)
 frame2.pack(fill=BOTH, expand=True)
-frame3.pack(fill=BOTH, expand=True)
+
 
 ntbook.add(frame1, text='Работодатель')
 ntbook.add(frame2, text='Искатель')
 """подвкладки"""
-pod_not = ttk.Notebook(frame2)
+pod_not = ttk.Notebook(frame2) # Подвкладки искателя
 pod_not.place(x=90,y=0)
 
 pod_frame1 = ttk.Frame(pod_not)
 pod_frame2 = ttk.Frame(pod_not)
+pod_frame3 = ttk.Frame(pod_not)
 
+pod_not.add(pod_frame3, text="Регистрация")
 pod_not.add(pod_frame1, text="Резюме")
 pod_not.add(pod_frame2, text="Результат")
+
 #pod_not.tab(0, state='disabled')  ПОТОМ СНОВА ВКЛЮЧУ
-
-
-
 
 
 """ИСКАТЕЛЬ"""
@@ -50,88 +49,43 @@ h = win.winfo_height()
 
 
 """РЕГИСТРАЦИЯ"""
-label_finder1 = Label(frame2, text="Регистрация")
-label_finder1.place(x=w/2, y = 20, anchor=N)
 
-entry_finder1 = ttk.Entry(frame2)
-entry_finder1.place(x=w/2, y = 60, anchor=N)
+label_finder1 = Label(pod_frame3, text="Регистрация")
+label_finder1.pack(pady=10)
 
-entry_finder2 = ttk.Entry(frame2)
-entry_finder2.place(x=w/2, y = 100, anchor=N)
+label_finder2 = Label(pod_frame3, text="Фамилия")
+label_finder2.pack()
+entry_finder1 = ttk.Entry(pod_frame3)
+entry_finder1.pack(pady=5)
 
-entry_finder3 = ttk.Entry(frame2)
-entry_finder3.place(x=w/2, y = 140, anchor=N)
+label_finder3 = Label(pod_frame3, text="Имя")
+label_finder3.pack()
+entry_finder2 = ttk.Entry(pod_frame3)
+entry_finder2.pack(pady=5)
 
-entry_finder4 = ttk.Entry(frame2)
-entry_finder4.place(x=w/2, y = 180, anchor=N)
+label_finder4 = Label(pod_frame3, text="Отчество")
+label_finder4.pack()
+entry_finder3 = ttk.Entry(pod_frame3)
+entry_finder3.pack(pady=5)
 
-entry_finder5 = ttk.Entry(frame2)
-entry_finder5.place(x=w/2, y = 220, anchor=N)
+label_finder5 = Label(pod_frame3, text="Номер телефона")
+label_finder5.pack()
+entry_finder4 = ttk.Entry(pod_frame3)
+entry_finder4.pack(pady=5)
 
-entry_finder6 = ttk.Entry(frame2)
-entry_finder6.place(x=w/2, y = 260, anchor=N)
+label_finder6 = Label(pod_frame3, text="Электронная почта")
+label_finder6.pack()
+entry_finder5 = ttk.Entry(pod_frame3)
+entry_finder5.pack(pady=5)
 
-label_finder2 = Label(frame2, text="Фамилия")
-label_finder2.place(x=129, y = 58, anchor=N)
-
-label_finder3 = Label(frame2, text="Имя")
-label_finder3.place(x=129, y = 100, anchor=N)
-
-label_finder4 = Label(frame2, text="Отчество")
-label_finder4.place(x=129, y = 140, anchor=N)
-
-label_finder5 = Label(frame2, text="Номер телефона")
-label_finder5.place(x=121, y = 180, anchor=N)
-
-label_finder6 = Label(frame2, text="Электронная почта")
-label_finder6.place(x=115, y = 220, anchor=N)
-
-label_finder7 = Label(frame2, text="Пароль")
-label_finder7.place(x=129, y = 260, anchor=N)
-
-
-def vikl_regist():
-    label_finder1.place_forget()
-    label_finder2.place_forget()
-    label_finder3.place_forget()
-    label_finder4.place_forget()
-    label_finder5.place_forget()
-    label_finder6.place_forget()
-    label_finder7.place_forget()
-
-    entry_finder1.place_forget()
-    entry_finder2.place_forget()
-    entry_finder3.place_forget()
-    entry_finder4.place_forget()
-    entry_finder5.place_forget()
-    entry_finder6.place_forget()
-
-    baton_finder1.place_forget()
-
-def vkl_regist():
-
-    label_finder1.place(x=w / 2, y=20, anchor=N)
-    
-    entry_finder1.place(x=w / 2, y=60, anchor=N)
-    entry_finder2.place(x=w / 2, y=100, anchor=N)
-    entry_finder3.place(x=w / 2, y=140, anchor=N)
-    entry_finder4.place(x=w / 2, y=180, anchor=N)
-    entry_finder5.place(x=w / 2, y=220, anchor=N)
-    entry_finder6.place(x=w / 2, y=260, anchor=N)
-
-    label_finder2.place(x=129, y=58, anchor=N)
-    label_finder3.place(x=129, y=100, anchor=N)
-    label_finder4.place(x=129, y=140, anchor=N)
-    label_finder5.place(x=121, y=180, anchor=N)
-    label_finder6.place(x=115, y=220, anchor=N)
-    label_finder7.place(x=129, y=260, anchor=N)
-
-     baton_finder1.place(x=180, y=320)
-"""ЗАПОЛНЕНИЕ РЕЗЮМЕ"""
-
+label_finder7 = Label(pod_frame3, text="Пароль")
+label_finder7.pack()
+entry_finder6 = ttk.Entry(pod_frame3)
+entry_finder6.pack(pady=5)
 
 
 """ДОБАВКА ДАННЫХ"""
+current_usr = None
 def regs_usr():
     global current_usr
     curs = connect.cursor()
@@ -158,35 +112,42 @@ def regs_usr():
     entry_finder6.delete(0, 'end')
 
     pod_not.tab(0, state='normal')
-
-#Проверка на нажатие резюме
-if_vnutr_run = True
-def vnutr_kick(event):
-    global if_vnutr_run
-
-    if if_vnutr_run:
-        if_vnutr_run = False
-        return
-    if pod_not.select() == str(pod_frame1):
-
-        vikl_regist()
-pod_not.bind("<<NotebookTabChanged>>", vnutr_kick)
-
-if_vnesh_run = True
-def vnesh_kick(event):
-    global if_vnesh_run
-
-    if if_vnesh_run:
-        if_vnesh_run = False
-        return
-    if ntbook.select() == str(frame2):
-
-        vkl_regist()
-ntbook.bind("<<NotebookTabChanged>>", vnesh_kick)
+    current_usr = curs.fetchone()[0]
 
 
-baton_finder1 = Button(frame2, text="Зарегистрироваться", command=regs_usr)
-baton_finder1.place(x=180, y=320)
+"""ЗАПОЛНЕНИЕ РЕЗЮМЕ"""
+label_resum = Label(pod_frame1, text="Заполните резюме")
+label_resum.pack(padx = 100, pady=20)
+
+label_resum1 = Label(pod_frame1, text="Введитее навык ,например, PostgreSQL")
+label_resum1.pack()
+
+entry_resum1 = Entry(pod_frame1, width=30)
+entry_resum1.pack(pady=5)
+
+def resume():
+    cors = connect.cursor()
+    entry_resum1.get().strip()
+
+    psql = """
+    INSERT INTO skills(id,user_id, skill_name)
+    VALUES(%s,%s,%s)
+    """
+    curs.execute(psql(current_usr,entry_resum1))
+    connect.commit()
+    
+    entry_resum1.delete(0,'end')
+    
+
+
+
+"""Кнопка"""
+baton_finder1 = Button(pod_frame3, text="Зарегистрироваться", command=regs_usr)
+baton_finder1.pack(pady=20)
+
+baton_resum1 = Button(pod_frame1, text="Добавить навык")
+baton_resum1.pack(pady=10)
 
 
 win.mainloop()
+
