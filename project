@@ -100,6 +100,7 @@ def regs_usr():
     psql = """
     INSERT INTO users(surname, name, patronymic, phone, email, password)
     VALUES(%s,%s,%s,%s,%s,%s)
+    RETURNING id
     """
     curs.execute(psql,(surname, name, patronymic, phone, email, password))
     connect.commit()
@@ -114,7 +115,6 @@ def regs_usr():
     pod_not.tab(0, state='normal')
     current_usr = curs.fetchone()[0]
 
-
 """ЗАПОЛНЕНИЕ РЕЗЮМЕ"""
 label_resum = Label(pod_frame1, text="Заполните резюме")
 label_resum.pack(padx = 100, pady=20)
@@ -126,26 +126,24 @@ entry_resum1 = Entry(pod_frame1, width=30)
 entry_resum1.pack(pady=5)
 
 def resume():
-    cors = connect.cursor()
-    entry_resum1.get().strip()
+    curs = connect.cursor()
+    res=entry_resum1.get().strip()
 
     psql = """
-    INSERT INTO skills(id,user_id, skill_name)
-    VALUES(%s,%s,%s)
+    INSERT INTO skills(user_id, skill_name)
+    VALUES(%s,%s)
     """
-    curs.execute(psql(current_usr,entry_resum1))
+    curs.execute(psql,(current_usr,res))
     connect.commit()
-    
-    entry_resum1.delete(0,'end')
-    
 
+    entry_resum1.delete(0,'end')
 
 
 """Кнопка"""
 baton_finder1 = Button(pod_frame3, text="Зарегистрироваться", command=regs_usr)
 baton_finder1.pack(pady=20)
 
-baton_resum1 = Button(pod_frame1, text="Добавить навык")
+baton_resum1 = Button(pod_frame1, text="Добавить навык", command=resume)
 baton_resum1.pack(pady=10)
 
 
