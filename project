@@ -1,8 +1,9 @@
+from types import NoneType
+
 import psycopg as ps
 from tkinter import *
 from tkinter import ttk
 
-from debugpy.common.timestamp import current
 
 """Создание окна"""
 win = Tk()
@@ -34,12 +35,14 @@ pod_not.place(x=90,y=0)
 pod_frame1 = ttk.Frame(pod_not)
 pod_frame2 = ttk.Frame(pod_not)
 pod_frame3 = ttk.Frame(pod_not)
+pod_frame4 = ttk.Frame(pod_not)
 
 pod_not.add(pod_frame3, text="Регистрация")
+pod_not.add(pod_frame4, text="Вход")
 pod_not.add(pod_frame1, text="Резюме")
 pod_not.add(pod_frame2, text="Результат")
 
-#pod_not.tab(0, state='disabled')  ПОТОМ СНОВА ВКЛЮЧУ
+pod_not.tab(pod_frame1, state='disabled') #кликабельность
 
 
 """ИСКАТЕЛЬ"""
@@ -112,7 +115,7 @@ def regs_usr():
     entry_finder5.delete(0, 'end')
     entry_finder6.delete(0, 'end')
 
-    pod_not.tab(0, state='normal')
+    pod_not.tab(pod_frame1, state='normal')
     current_usr = curs.fetchone()[0]
 
 """ЗАПОЛНЕНИЕ РЕЗЮМЕ"""
@@ -138,6 +141,45 @@ def resume():
 
     entry_resum1.delete(0,'end')
 
+"""Вход в систему"""
+label_vhod = Label(pod_frame4, text="Войти")
+label_vhod.pack(pady=15)
+
+label_vhod1 = Label(pod_frame4, text="Введите имя")
+label_vhod1.pack(pady=5)
+
+entry_vhod = Entry(pod_frame4)
+entry_vhod.pack(pady=2)
+
+label_vhod2 = Label(pod_frame4, text="Введите пароль")
+label_vhod2.pack(pady=5)
+
+entry_vhod1 = Entry(pod_frame4)
+entry_vhod1.pack(pady=2)
+
+
+def vhod():
+    curs = connect.cursor()
+
+    name = entry_vhod.get()
+    password = entry_vhod1.get()
+    psql = """
+    SELECT * FROM users WHERE name = %s and password = %s
+    """
+    curs.execute(psql,(name,password))
+    res = curs.fetchone()
+
+    if res is None:
+        label_daInet.config(text="Ошибка в имени или пароле")
+
+    else:
+        name_zapros = res[2]
+        password_zapros = res[6]
+        if name_zapros == name and password_zapros == password:
+            label_daInet.config(text="Вы успешно вошли")
+            pod_not.tab(pod_frame1, state='normal')
+
+
 
 """Кнопка"""
 baton_finder1 = Button(pod_frame3, text="Зарегистрироваться", command=regs_usr)
@@ -146,6 +188,11 @@ baton_finder1.pack(pady=20)
 baton_resum1 = Button(pod_frame1, text="Добавить навык", command=resume)
 baton_resum1.pack(pady=10)
 
+baton_resum1 = Button(pod_frame4, text="Войти", command=vhod)
+baton_resum1.pack(pady=10)
+
+label_daInet = Label(pod_frame4, text="")
+label_daInet.pack(pady=4)
 
 win.mainloop()
 
