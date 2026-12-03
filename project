@@ -1,5 +1,3 @@
-from types import NoneType
-
 import psycopg as ps
 from tkinter import *
 from tkinter import ttk
@@ -7,10 +5,10 @@ from tkinter import ttk
 
 """Создание окна"""
 win = Tk()
-win.title("WOD")
+win.title("wod")
 win.geometry("500x500")
 
-connect=ps.connect(dbname="wod",
+connect=ps.connect(dbname="WOD",
                  host="127.0.0.1",
                  user="postgres",
                  password="110299",
@@ -42,7 +40,7 @@ pod_not.add(pod_frame4, text="Вход")
 pod_not.add(pod_frame1, text="Резюме")
 pod_not.add(pod_frame2, text="Результат")
 
-pod_not.tab(pod_frame1, state='disabled') #кликабельность
+#pod_not.tab(pod_frame1, state='disabled') #кликабельность
 
 
 """ИСКАТЕЛЬ"""
@@ -115,7 +113,6 @@ def regs_usr():
     entry_finder5.delete(0, 'end')
     entry_finder6.delete(0, 'end')
 
-    pod_not.tab(pod_frame1, state='normal')
     current_usr = curs.fetchone()[0]
 
 """ЗАПОЛНЕНИЕ РЕЗЮМЕ"""
@@ -128,10 +125,28 @@ label_resum1.pack()
 entry_resum1 = Entry(pod_frame1, width=30)
 entry_resum1.pack(pady=5)
 
+label_table_skills = Label(pod_frame1,text="↓Ваши навыки↓")
+label_table_skills.place(x=110,y=153)
+
+skills_table = ttk.Treeview(pod_frame1,columns="skills",show="headings")
+skills_table.place(x=57,y=180)
+skills_table.heading("skills",text="skills")
+
+
+def result_skills(event=None):
+    curs = connect.cursor()
+
+    for i in skills_table.get_children():
+        skills_table.delete(i)
+    psql = "SELECT skill_name FROM skills WHERE user_id = %s"
+    curs.execute(psql,(current_usr,))
+    res = curs.fetchall()
+    for row in res:
+        skills_table.insert("","end", values=row[0])
+
 def resume():
     curs = connect.cursor()
     res=entry_resum1.get().strip()
-
     psql = """
     INSERT INTO skills(user_id, skill_name)
     VALUES(%s,%s)
@@ -140,6 +155,7 @@ def resume():
     connect.commit()
 
     entry_resum1.delete(0,'end')
+
 
 """Вход в систему"""
 label_vhod = Label(pod_frame4, text="Войти")
@@ -159,8 +175,8 @@ entry_vhod1.pack(pady=2)
 
 
 def vhod():
+    global current_usr
     curs = connect.cursor()
-
     name = entry_vhod.get()
     password = entry_vhod1.get()
     psql = """
@@ -178,8 +194,7 @@ def vhod():
         if name_zapros == name and password_zapros == password:
             label_daInet.config(text="Вы успешно вошли")
             pod_not.tab(pod_frame1, state='normal')
-
-
+            current_usr = res[0]
 
 """Кнопка"""
 baton_finder1 = Button(pod_frame3, text="Зарегистрироваться", command=regs_usr)
@@ -194,5 +209,12 @@ baton_resum1.pack(pady=10)
 label_daInet = Label(pod_frame4, text="")
 label_daInet.pack(pady=4)
 
-win.mainloop()
+def zahod_v_resume(event):
+    select_tab = pod_not.index(pod_not.select())
+    if select_tab == 2:
+        result_skills()
+pod_not.bind("<<NotebookTabChanged>>", zahod_v_resume)
 
+
+
+win.mainloop()
