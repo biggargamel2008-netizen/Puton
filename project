@@ -2,13 +2,14 @@ import psycopg as ps
 from tkinter import *
 from tkinter import ttk
 
+from PIL.ImageOps import expand
 
 """Создание окна"""
 win = Tk()
 win.title("wod")
 win.geometry("500x500")
 
-connect=ps.connect(dbname="WOD",
+connect=ps.connect(dbname="wod",
                  host="127.0.0.1",
                  user="postgres",
                  password="110299",
@@ -25,7 +26,7 @@ frame2.pack(fill=BOTH, expand=True)
 
 
 ntbook.add(frame1, text='Работодатель')
-ntbook.add(frame2, text='Искатель')
+ntbook.add(frame2, text='Соискатель')
 """подвкладки"""
 pod_not = ttk.Notebook(frame2) # Подвкладки искателя
 pod_not.place(x=90,y=0)
@@ -35,12 +36,14 @@ pod_frame2 = ttk.Frame(pod_not)
 pod_frame3 = ttk.Frame(pod_not)
 pod_frame4 = ttk.Frame(pod_not)
 
+
 pod_not.add(pod_frame3, text="Регистрация")
 pod_not.add(pod_frame4, text="Вход")
 pod_not.add(pod_frame1, text="Резюме")
-pod_not.add(pod_frame2, text="Результат")
+pod_not.add(pod_frame2, text="Вакансии")
 
-#pod_not.tab(pod_frame1, state='disabled') #кликабельность
+
+pod_not.tab(pod_frame1, state='disabled') #кликабельность
 
 
 """ИСКАТЕЛЬ"""
@@ -196,6 +199,26 @@ def vhod():
             pod_not.tab(pod_frame1, state='normal')
             current_usr = res[0]
 
+"""Вакансии"""
+canvas_vakans=Canvas(pod_frame2,bg="white" ,width=300, height=400)
+scrolik_vakans=Scrollbar(pod_frame2,command=canvas_vakans.yview)
+
+canvas_vakans.configure(yscrollcommand=scrolik_vakans.set)
+
+cars_cont = Frame(canvas_vakans)
+
+canvas_vakans.create_window((0,0), window=cars_cont, anchor="nw")
+
+cars_cont.bind("<Configure>", lambda e: canvas_vakans.configure(scrollregion=canvas_vakans.bbox("all")))
+
+canvas_vakans.pack(side="left", fill="both", expand=True)
+scrolik_vakans.pack(side="right", fill="y")
+
+card = Frame(pod_frame2,bg="white",pady=15,padx=134,bd=1,relief="solid")
+card.pack()
+lab_test = Label(card,text='ТЕСТ')
+lab_test.pack()
+
 """Кнопка"""
 baton_finder1 = Button(pod_frame3, text="Зарегистрироваться", command=regs_usr)
 baton_finder1.pack(pady=20)
@@ -218,3 +241,5 @@ pod_not.bind("<<NotebookTabChanged>>", zahod_v_resume)
 
 
 win.mainloop()
+
+
