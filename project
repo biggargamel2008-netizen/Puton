@@ -240,6 +240,1152 @@ pod_not.bind("<<NotebookTabChanged>>", zahod_v_resume)
 
 
 
+============
+
+
+from _datetime import datetime
+
+import psycopg2
+import tkinter as tk
+from tkinter import ttk
+from tkinter import *
+from tkcalendar import DateEntry
+
+
+DB_NAME = "gimbarr"
+DB_USER = "postgres"
+DB_PASS = "110299"
+DB_HOST = "127.0.0.1"
+DB_PORT = "5432"
+
+print("Подключение установлено")
+
+tree_sport = None
+tree_excs = None
+tree_cat = None
+tree_crossbar = None
+tree_bars = None
+tree_lands = None
+
+
+
+def send_regs():
+    surname = sur_entry.get().strip()
+    name = name_entry.get().strip()
+    patronymic = pat_entry.get().strip()
+    age = age_spinbox.get().strip()
+    phone = phone_entry.get().strip()
+
+
+    if not surname or not name or not age or not phone:
+        print("Заполните поля!")
+        return
+
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = f"insert into regs (surname,name,patronymic,age,phone) values ('{surname}','{name}','{patronymic}',{age},'{phone}')"
+                cursor.execute(sql)
+
+        sur_entry.delete(0, tk.END)
+        name_entry.delete(0, tk.END)
+        pat_entry.delete(0, tk.END)
+        age_spinbox.delete(0, tk.END)
+        phone_entry.delete(0, tk.END)
+
+        check.set(0)
+        reg_button.config(state="disabled")
+        sportsmans()
+        select_table()
+
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+
+def send_excersises():
+    name = excersise_name_entry.get().strip()
+    category = category_combo.get().strip()
+
+    if not name and not category:
+        print("Заполните поля!")
+        return
+
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = f"insert into excersises (category, name) values ('{name}', '{category}')"
+                cursor.execute(sql)
+
+        excersise_name_entry.delete(0, tk.END)
+        category_combo.delete(0, tk.END)
+
+        excersises_combobox()
+        select_excersises()
+
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+def send_categories():
+    name = category_name_entry.get().strip()
+    if not name:
+        print("Заполните поля!")
+        return
+
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = f"insert into categories (name) values ('{name}')"
+                cursor.execute(sql)
+
+        category_name_entry.delete(0, tk.END)
+
+        categories_combobox()
+        select_categories()
+
+
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+
+
+
+
+
+def send_crossbar():
+    date = calendar.get_date()
+    sportsman = sportsman_combo.get()
+    excersise = set_combo.get()
+
+    sets = []
+    for i in spinboxes:
+        value = i.get().strip()
+        if value:
+            sets.append(int(value))
+    if not sets:
+        print("Нет данных")
+        return
+
+    extra_weight = 0.0
+    if dop_var.get() == 1:
+        if len(dop_list) >= 2:
+            try:
+                extra_str = dop_list[1].get().strip()
+                if extra_str:
+                    extra_weight = float(extra_str)
+            except (ValueError, IndexError):
+                print("Ошибка чтения веса отягощения")
+                return
+
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = f"INSERT INTO crossbar (date, sportsman, excersise, sets, extra) VALUES (%s, %s, %s, %s, %s)"
+                cursor.execute(sql, (date, sportsman, excersise, sets, extra_weight))
+        print("Тренировка успешно добавлена")
+
+        sportsman_combo.delete(0, tk.END)
+        set_combo.delete(0, tk.END)
+
+        dop_var.set(0)
+        sportsman_combo.set('')
+        set_combo.set('')
+        calendar.set_date(datetime.now())
+        sets_spinbox.place_forget()
+        pull_up_label.place_forget()
+        clear_widgets()
+
+        select_crossbar()
+
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+
+
+
+
+
+
+def send_bars():
+    date = calendar.get_date()
+    sportsman = sportsman_combo.get()
+    excersise = set_combo.get()
+
+    sets = []
+    for i in spinboxes:
+        value = i.get().strip()
+        if value:
+            sets.append(int(value))
+    if not sets:
+        print("Нет данных")
+        return
+
+    extra_weight = 0.0
+    if dop_var.get() == 1:
+        if len(dop_list) >= 2:
+            try:
+                extra_str = dop_list[1].get().strip()
+                if extra_str:
+                    extra_weight = float(extra_str)
+            except (ValueError, IndexError):
+                print("Ошибка чтения веса отягощения")
+                return
+
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = f"INSERT INTO bars (date, sportsman, excersise, sets, extra) VALUES (%s, %s,%s, %s, %s)"
+                cursor.execute(sql, (date, sportsman, excersise, sets, extra_weight))
+        print("Тренировка успешно добавлена")
+
+        sportsman_combo.delete(0, tk.END)
+        set_combo.delete(0, tk.END)
+
+        dop_var.set(0)
+        sportsman_combo.set('')
+        set_combo.set('')
+        calendar.set_date(datetime.now())
+        sets_spinbox.place_forget()
+        pull_up_label.place_forget()
+        clear_widgets()
+
+        select_bars()
+
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+
+
+
+
+
+
+
+def send_lands():
+    date = calendar.get_date()
+    sportsman = sportsman_combo.get()
+    excersise = set_combo.get()
+
+    sets = []
+    for i in spinboxes:
+        value = i.get().strip()
+        if value:
+            sets.append(int(value))
+    if not sets:
+        print("Нет данных")
+        return
+
+    extra_weight = 0.0
+    if dop_var.get() == 1:
+        if len(dop_list) >= 2:
+            try:
+                extra_str = dop_list[1].get().strip()
+                if extra_str:
+                    extra_weight = float(extra_str)
+            except (ValueError, IndexError):
+                print("Ошибка чтения веса отягощения")
+                return
+
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = f"INSERT INTO lands (date, sportsman, excersise, sets, extra) VALUES (%s, %s,%s, %s, %s)"
+                cursor.execute(sql, (date, sportsman, excersise, sets, extra_weight))
+        print("Тренировка успешно добавлена")
+
+        sportsman_combo.delete(0, tk.END)
+        set_combo.delete(0, tk.END)
+
+        dop_var.set(0)
+        sportsman_combo.set('')
+        set_combo.set('')
+        calendar.set_date(datetime.now())
+        sets_spinbox.place_forget()
+        pull_up_label.place_forget()
+        clear_widgets()
+
+        select_lands()
+
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+
+
+
+
+
+
+
+
+
+
+def select_table():
+    global tree_sport
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = f"SELECT * FROM regs"
+                cursor.execute(sql)
+
+                cols = [i[0] for i in cursor.description]
+                print(cols)
+
+                visual_cols = ["ID Спортсмена", "Фамилия", "Имя", "Отчество", "Возраст", "Номер телефона"]
+
+                if tree_sport is None:
+
+                    tree_sport = ttk.Treeview(frame2, columns=visual_cols, show="headings")
+                    tree_sport.place(x=0,y=30, width=798, height=410)
+
+                    for col in visual_cols:
+                        tree_sport.heading(col, text=col)
+                        tree_sport.column(col, width=125, anchor="center")
+
+                for i in tree_sport.get_children():
+                    tree_sport.delete(i)
+
+                rows = cursor.fetchall()
+                for row in rows:
+                    db_id = row[0]
+
+                    tree_sport.insert('', 'end', iid=db_id, values=row)
+
+                print("Таблица спортсменов обновлена")
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+
+def select_excersises():
+    global tree_excs
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = f"SELECT * FROM excersises"
+                cursor.execute(sql)
+
+                cols = [i[0] for i in cursor.description]
+                print(cols)
+
+                visual_cols = ["ID Упражнения", "Название упражнения", "Категория упражнения"]
+
+                if tree_excs is None:
+                    tree_excs = ttk.Treeview(frame4, columns=visual_cols, show="headings")
+                    tree_excs.place(x=0,y=130, width=798, height=310)
+
+                    for col in visual_cols:
+                        tree_excs.heading(col, text=col)
+                        tree_excs.column(col, width=250, anchor="center")
+
+                for i in tree_excs.get_children():
+                    tree_excs.delete(i)
+
+                rows = cursor.fetchall()
+                for row in rows:
+                    db_id = row[0]
+                    tree_excs.insert('', 'end', iid=db_id, values=row)
+
+                print("Таблица упражнений обновлена")
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+
+def select_categories():
+    global tree_cat
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = f"SELECT * FROM categories"
+                cursor.execute(sql)
+
+                cols = [i[0] for i in cursor.description]
+                print(cols)
+
+                visual_cols = ["ID Категории", "Название категории"]
+
+                if tree_cat is None:
+                    tree_cat = ttk.Treeview(frame5, columns=visual_cols, show="headings")
+                    tree_cat.place(x=0, y=130, width=798, height=310)
+
+                    for col in visual_cols:
+                        tree_cat.heading(col, text=col)
+                        tree_cat.column(col, width=375, anchor="center")
+
+                for i in tree_cat.get_children():
+                    tree_cat.delete(i)
+
+                rows = cursor.fetchall()
+                for row in rows:
+                    db_id = row[0]
+                    tree_cat.insert('', 'end', iid=db_id, values=row)
+
+                print("Таблица категорий обновлена")
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+
+def select_crossbar():
+    global tree_crossbar
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = f"SELECT * FROM crossbar"
+                cursor.execute(sql)
+
+                cols = [i[0] for i in cursor.description]
+                print(cols)
+
+                visual_cols = ["ID", "Дата", "Спортсмен", "Упражнение", "Подходы", "Отягощение(кг)"]
+
+                if tree_crossbar is None:
+                    tree_crossbar = ttk.Treeview(workout_crossbar, columns=visual_cols, show="headings")
+                    tree_crossbar.place(x=0, y=53, width=793, height=358)
+
+                    for col in visual_cols:
+                        tree_crossbar.heading(col, text=col)
+
+                    tree_crossbar.column(visual_cols[0], width=40, anchor="center")
+                    tree_crossbar.column(visual_cols[1], width=50, anchor="center")
+                    tree_crossbar.column(visual_cols[2], width=230, anchor="center")
+                    tree_crossbar.column(visual_cols[3], width=190, anchor="center")
+                    tree_crossbar.column(visual_cols[4], width=60, anchor="center")
+                    tree_crossbar.column(visual_cols[5], width=80, anchor="center")
+
+                for i in tree_crossbar.get_children():
+                    tree_crossbar.delete(i)
+
+                rows = cursor.fetchall()
+                for row in rows:
+                    db_id = row[0]
+                    tree_crossbar.insert('', 'end', iid=db_id, values=row)
+
+                print("Таблица перекладина обновлена")
+
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+
+
+
+
+
+
+
+def select_bars():
+    global tree_bars
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = f"SELECT * FROM bars"
+                cursor.execute(sql)
+
+                cols = [i[0] for i in cursor.description]
+                print(cols)
+
+                visual_cols = ["ID", "Дата", "Спортсмен", "Упражнение", "Подходы", "Отягощение(кг)"]
+
+                if tree_bars is None:
+                    tree_bars = ttk.Treeview(workout_bars, columns=visual_cols, show="headings")
+                    tree_bars.place(x=0, y=53, width=793, height=358)
+
+                    for col in visual_cols:
+                        tree_bars.heading(col, text=col)
+
+                    tree_bars.column(visual_cols[0], width=40, anchor="center")
+                    tree_bars.column(visual_cols[1], width=50, anchor="center")
+                    tree_bars.column(visual_cols[2], width=230, anchor="center")
+                    tree_bars.column(visual_cols[3], width=190, anchor="center")
+                    tree_bars.column(visual_cols[4], width=60, anchor="center")
+                    tree_bars.column(visual_cols[5], width=80, anchor="center")
+
+                for i in tree_bars.get_children():
+                    tree_bars.delete(i)
+
+                rows = cursor.fetchall()
+                for row in rows:
+                    db_id = row[0]
+                    tree_bars.insert('', 'end', iid=db_id, values=row)
+
+                print("Таблица брусья обновлена")
+
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+
+
+
+
+
+
+
+def select_lands():
+    global tree_lands
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = f"SELECT * FROM lands"
+                cursor.execute(sql)
+
+                cols = [i[0] for i in cursor.description]
+                print(cols)
+
+                visual_cols = ["ID", "Дата", "Спортсмен", "Упражнение", "Подходы", "Отягощение(кг)"]
+
+                if tree_lands is None:
+                    tree_lands = ttk.Treeview(workout_land, columns=visual_cols, show="headings")
+                    tree_lands.place(x=0, y=53, width=793, height=358)
+
+                    for col in visual_cols:
+                        tree_lands.heading(col, text=col)
+
+                    tree_lands.column(visual_cols[0], width=40, anchor="center")
+                    tree_lands.column(visual_cols[1], width=50, anchor="center")
+                    tree_lands.column(visual_cols[2], width=230, anchor="center")
+                    tree_lands.column(visual_cols[3], width=190, anchor="center")
+                    tree_lands.column(visual_cols[4], width=60, anchor="center")
+                    tree_lands.column(visual_cols[5], width=80, anchor="center")
+
+                for i in tree_lands.get_children():
+                    tree_lands.delete(i)
+
+                rows = cursor.fetchall()
+                for row in rows:
+                    db_id = row[0]
+                    tree_lands.insert('', 'end', iid=db_id, values=row)
+
+                print("Таблица пол/земля обновлена")
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+
+
+
+
+
+
+
+
+
+
+
+def delete_selected():
+
+    selection = tree_sport.selection()
+    if not selection:
+        return
+        print("Выберите строку")
+
+    selected_item = selection[0]
+
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = "DELETE FROM regs WHERE id = %s"
+                cursor.execute(sql, (selected_item,))
+
+        tree_sport.delete(selected_item)
+        sportsmans()
+
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+
+def delete_selected_excersises():
+
+    selection = tree_excs.selection()
+    if not selection:
+        return
+
+    selected_item = selection[0]
+
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = "DELETE FROM excersises WHERE id = %s"
+                cursor.execute(sql, (selected_item,))
+
+        tree_excs.delete(selected_item)
+        excersises_combobox()
+
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+
+def delete_selected_categories():
+    selection = tree_cat.selection()
+    if not selection:
+        return
+
+    selected_item = selection[0]
+
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = "DELETE FROM categories WHERE id = %s"
+                cursor.execute(sql, (selected_id,))
+
+        tree_cat.delete(selected_item)
+        categories_combobox()
+
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+
+def delete_selected_crossbars():
+    selection = tree_crossbar.selection()
+    if not selection:
+        return
+
+    selected_id = selection[0]
+
+    selected_item = selection[0]
+    values = tree_crossbar.item(selected_item)['values']
+    selected_id = values[0]
+
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = "DELETE FROM crossbar WHERE id = %s"
+                cursor.execute(sql, (selected_id,))
+
+                tree_crossbar.delete(selected_item)
+
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+
+
+
+
+def delete_selected_bars():
+    selection = tree_bars.selection()
+    if not selection:
+        return
+
+    selected_id = selection[0]
+
+    selected_item = selection[0]
+    values = tree_bars.item(selected_item)['values']
+    selected_id = values[0]
+
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = "DELETE FROM bars WHERE id = %s"
+                cursor.execute(sql, (selected_id,))
+
+                tree_bars.delete(selected_item)
+
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+
+
+
+
+
+
+
+
+def delete_selected_lands():
+    selection = tree_lands.selection()
+    if not selection:
+        return
+
+    selected_id = selection[0]
+
+    selected_item = selection[0]
+    values = tree_lands.item(selected_item)['values']
+    selected_id = values[0]
+
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+                sql = "DELETE FROM lands WHERE id = %s"
+                cursor.execute(sql, (selected_id,))
+
+                tree_lands.delete(selected_item)
+
+    except psycopg2.Error as e:
+        print(f"Ошибка бд: {e}")
+
+
+
+
+
+
+
+
+
+def sportsmans():
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+
+                sql = "SELECT CONCAT_WS(' ', id, surname, name, patronymic) FROM regs ORDER BY id"
+                cursor.execute(sql)
+                rows = cursor.fetchall()
+
+                fio_list = [row[0] for row in rows]
+
+                sportsman_combo['values'] = fio_list
+
+    except psycopg2.Error as e:
+        print(f"Ошибка бд при загрузке Combobox: {e}")
+
+def excersises_combobox():
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+
+                sql = "SELECT CONCAT_WS('-', category, name) FROM excersises ORDER BY id"
+                cursor.execute(sql)
+                rows = cursor.fetchall()
+
+                excersises_list = [row[0] for row in rows]
+
+                set_combo['values'] = excersises_list
+
+    except psycopg2.Error as e:
+        print(f"Ошибка бд при загрузке Combobox: {e}")
+
+
+def categories_combobox():
+    try:
+        with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
+            with conn.cursor() as cursor:
+
+                sql = "SELECT name FROM categories ORDER BY id"
+                cursor.execute(sql)
+                rows = cursor.fetchall()
+
+                categories_list = [row[0] for row in rows]
+
+                category_combo['values'] = categories_list
+
+    except psycopg2.Error as e:
+        print(f"Ошибка бд при загрузке Combobox: {e}")
+
+
+
+
+spinboxes = []
+labels = []
+buttons = []
+
+def clear_widgets():
+    for i in spinboxes:
+        i.destroy()
+    spinboxes.clear()
+
+    for i in labels:
+        i.destroy()
+    labels.clear()
+
+    for i in buttons:
+        i.destroy()
+    buttons.clear()
+
+
+def exercises(*args):
+    set = set_combo.get().strip()
+    len_sets = sets_spinbox.get().strip()
+
+    pull_up_label.place_forget()
+    sets_spinbox.place_forget()
+
+    clear_widgets()
+
+    if set == "Подтягивания-Перекладина":
+        pull_up_label.place(x=0,y=100)
+        sets_spinbox.place(x=0, y=125)
+
+
+
+
+        if len_sets.isdigit():
+            len_sets = int(len_sets)
+
+            y = sets_spinbox.winfo_y() + 40
+            s = 1
+            for i in range(len_sets):
+
+                set_pull_up = ttk.Spinbox(frame3, from_=1.0, to=100.0, width=5, font=("",13), justify="center")
+                set_pull_up.place(x=0, y=y)
+                spinboxes.append(set_pull_up)
+
+                pull_label = tk.Label(frame3, text=f"- {s}-й Подход",font=("",13), bg="light blue")
+                pull_label.place(x=70, y=y)
+
+                labels.append(pull_label)
+
+                y += 30
+                s += 1
+
+            send_workout_button = tk.Button(frame3, text="Загрузить данные", command=send_crossbar, bg="aquamarine", font=("", 13), width=19)
+            send_workout_button.place(x=0, y=y)
+            buttons.append(send_workout_button)
+
+    elif set == "Отжимания-Брусья":
+        pull_up_label.place(x=0,y=100)
+        sets_spinbox.place(x=0, y=125)
+
+        check_dop = tk.Checkbutton(frame3, text="Отягощение", variable=dop_var, command=dop_check, bg="light blue", font=("",11), activebackground="light blue")
+        check_dop.place(x=195, y=125)
+
+
+        if len_sets.isdigit():
+            len_sets = int(len_sets)
+
+            y = sets_spinbox.winfo_y() + 40
+            s = 1
+            for i in range(len_sets):
+
+                set_pull_up = ttk.Spinbox(frame3, from_=1.0, to=100.0, width=5, font=("",13), justify="center")
+                set_pull_up.place(x=0, y=y)
+                spinboxes.append(set_pull_up)
+
+                pull_label = tk.Label(frame3, text=f"- {s}-й Подход",font=("",13), bg="light blue")
+                pull_label.place(x=70, y=y)
+
+                labels.append(pull_label)
+
+                y += 30
+                s += 1
+
+            send_workout_button = tk.Button(frame3, text="Загрузить данные", command=send_bars, bg="aquamarine", font=("", 13), width=19)
+            send_workout_button.place(x=0, y=y)
+            buttons.append(send_workout_button)
+
+    elif set == "Отжимания-Пол/Земля":
+        pull_up_label.place(x=0,y=100)
+        sets_spinbox.place(x=0, y=125)
+
+        check_dop = tk.Checkbutton(frame3, text="Отягощение", variable=dop_var, command=dop_check, bg="light blue", font=("",11), activebackground="light blue")
+        check_dop.place(x=195, y=125)
+
+
+        if len_sets.isdigit():
+            len_sets = int(len_sets)
+
+            y = sets_spinbox.winfo_y() + 40
+            s = 1
+            for i in range(len_sets):
+
+                set_pull_up = ttk.Spinbox(frame3, from_=1.0, to=100.0, width=5, font=("",13), justify="center")
+                set_pull_up.place(x=0, y=y)
+                spinboxes.append(set_pull_up)
+
+                pull_label = tk.Label(frame3, text=f"- {s}-й Подход",font=("",13), bg="light blue")
+                pull_label.place(x=70, y=y)
+
+                labels.append(pull_label)
+
+                y += 30
+                s += 1
+
+            send_workout_button = tk.Button(frame3, text="Загрузить данные", command=send_lands, bg="aquamarine", font=("", 13), width=19)
+            send_workout_button.place(x=0, y=y)
+            buttons.append(send_workout_button)
+
+
+
+root = tk.Tk()
+root.geometry("800x500")
+root.configure(bg="AliceBlue")
+
+check = IntVar()
+dop_var = IntVar()
+
+def checkbutton_changed(*args):
+    if check.get() == 1:
+        reg_button.config(state="normal")
+    else:
+        reg_button.config(state="disabled")
+
+
+dop_list = []
+def clear_dop_check():
+    for i in dop_list:
+        i.destroy()
+    dop_list.clear()
+
+def dop_check():
+    if dop_var.get() == 1:
+        dop_spinbox = ttk.Spinbox(frame3, from_=1.0, to=100.0, width=5, font=("",13), justify="center")
+        dop_spinbox.place(x=310, y=125)
+        dop_kg = tk.Label(frame3, text="кг", bg="light blue", font=("",13))
+        dop_kg.place(x=375, y=125)
+        dop_list.append(dop_kg)
+        dop_list.append(dop_spinbox)
+    else:
+        clear_dop_check()
+
+
+
+
+
+
+notebook1 = ttk.Notebook()
+notebook1.pack(expand=True, fill="both")
+
+frame1 = tk.Frame(notebook1, bg="light blue")
+frame2 = tk.Frame(notebook1, bg="light blue")
+
+frame3 = tk.Frame(notebook1, bg="light blue")
+
+
+workout_frame = tk.Frame(notebook1, bg="light blue")
+
+notebook2 = ttk.Notebook(workout_frame)
+notebook2.pack(expand=True, fill="both")
+
+workout_crossbar = tk.Frame(workout_frame, bg="light blue")
+workout_bars = tk.Frame(workout_frame, bg="light blue")
+workout_land = tk.Frame(workout_frame, bg="light blue")
+
+
+frame4 = tk.Frame(notebook1, bg="light blue")
+
+frame5 = tk.Frame(notebook1, bg="light blue")
+
+
+
+
+
+
+notebook1.add(frame1, text="1.1 Регистрация")
+
+label1 = tk.Label(frame1, text="РЕГИСТРАЦИЯ", bg="aquamarine", font=("",15), width=74)
+label1.place(x=-18,y=0)
+
+fam_label = tk.Label(frame1, text="Фамилия:", bg="light blue", font=("",13))
+fam_label.place(x=0,y=50)
+sur_entry = ttk.Entry(frame1, font=("",13))
+sur_entry.place(x=0,y=75)
+
+name_label = tk.Label(frame1, text="Имя:", bg="light blue", font=("",13))
+name_label.place(x=0,y=110)
+name_entry = ttk.Entry(frame1, font=("",13))
+name_entry.place(x=0,y=135)
+
+pat_label = tk.Label(frame1, text="Отчество (при наличии):", bg="light blue", font=("",12))
+pat_label.place(x=0,y=170)
+pat_entry = ttk.Entry(frame1, font=("",13))
+pat_entry.place(x=0,y=195)
+
+age_label = tk.Label(frame1, text="Возраст:", bg="light blue", font=("",13))
+age_label.place(x=0,y=230)
+age_spinbox = ttk.Spinbox(frame1, from_=1.0, to=100.0, width=5, font=("",13))
+age_spinbox.place(x=0,y=255)
+
+phone_label = tk.Label(frame1, text="Телефон:", bg="light blue", font=("",13))
+phone_label.place(x=0,y=290)
+phone_entry = ttk.Entry(frame1, font=("",13))
+phone_entry.place(x=0,y=315)
+
+
+
+
+checkbutton = tk.Checkbutton(frame1, text="Согласие на обработку\nперсональных данных", variable=check, command=checkbutton_changed, bg="light blue", font=("",11), activebackground="light blue")
+checkbutton.place(x=0,y=345)
+
+reg_button = tk.Button(frame1, text="Зарегистрировать", command=send_regs, bg="aquamarine", font=("",13), width=19, state="disabled")
+reg_button.place(x=2,y=400)
+
+
+
+
+notebook1.add(frame2, text="1.2 Спортсмены")
+
+label1 = tk.Label(frame2, text="ТАБЛИЦА СПОРТСМЕНОВ", bg="aquamarine", font=("",15), width=74)
+label1.place(x=-15,y=0)
+
+update_button = tk.Button(frame2, text="Показать таблицу", bg="aquamarine", command=select_table, width=56, activebackground="aquamarine")
+update_button.place(x=-2,y=445)
+
+delete_button = tk.Button(frame2, text="Удалить строку", bg="aquamarine", command=delete_selected, width=55, activebackground="aquamarine")
+delete_button.place(x=400,y=445)
+
+
+
+
+notebook1.add(frame3, text="2.1 Тренировка")
+
+tren_label = tk.Label(frame3, text="ТРЕНИРОВКА", bg="aquamarine", font=("",15), width=74)
+tren_label.place(x=-25,y=0)
+
+sportsman_label = tk.Label(frame3, text="Спортсмен:", bg="light blue", font=("",13))
+sportsman_label.place(x=200,y=50)
+sportsman_combo = ttk.Combobox(frame3, font=("",13), width=25, state="readonly")
+sportsman_combo.place(x=200,y=75)
+
+set_label = tk.Label(frame3, text="Вид упражнения:", bg="light blue", font=("",13))
+set_label.place(x=490,y=50)
+
+set_combo = ttk.Combobox(frame3, font=("",13), width=25, state="readonly")
+set_combo.place(x=490,y=75)
+
+
+pull_up_label = tk.Label(frame3, text="Количество подходов:", bg="light blue", font=("",13))
+pull_up_label.place(x=0, y=100)
+sets_spinbox = ttk.Spinbox(frame3, from_=1.0, to=5.0, width=5, font=("",13), justify="center", state="normal")
+sets_spinbox.place(x=0, y=125)
+
+check_dop = tk.Checkbutton(frame3, text="Отягощение", variable=dop_var, command=dop_check, bg="light blue",font=("", 11), activebackground="light blue")
+check_dop.place(x=195, y=125)
+
+
+
+calendar = DateEntry(
+    frame3,
+    width=11,
+    background='darkblue',
+    foreground='white',
+    borderwidth=2,
+    date_pattern='dd.mm.yyyy',
+    font=("", 13),
+    justify="center"
+)
+calendar.place(x=0,y=75)
+
+calendar_label = tk.Label(frame3, text="Дата тренировки:", bg="light blue", font=("",13))
+calendar_label.place(x=0,y=50)
+
+
+
+
+date_of_workout_label = tk.Label(frame3, text="Дата тренировки:", bg="light blue", font=("",13))
+
+
+
+
+notebook2.add(workout_crossbar, text="2.21 Тренировки: Перекладина")
+
+crossbar_label = tk.Label(workout_crossbar, text="ТРЕНИРОВКИ\n-ПЕРЕКЛАДИНА-", bg="aquamarine", font=("",15), width=74)
+crossbar_label.place(x=-18,y=0)
+
+
+update_button3 = tk.Button(workout_crossbar, text="Показать таблицу", bg="aquamarine", command=select_crossbar, width=56, activebackground="aquamarine")
+update_button3.place(x=-2,y=419)
+
+delete_button3 = tk.Button(workout_crossbar, text="Удалить строку", bg="aquamarine", command=delete_selected_crossbars, width=55, activebackground="aquamarine")
+delete_button3.place(x=400,y=419)
+
+
+
+
+
+
+
+
+
+notebook2.add(workout_bars, text="2.22 Тренировки: Брусья")
+
+bars_label = tk.Label(workout_bars, text="ТРЕНИРОВКИ\n-БРУСЬЯ-", bg="aquamarine", font=("",15), width=74)
+bars_label.place(x=-18,y=0)
+
+update_button4 = tk.Button(workout_bars, text="Показать таблицу", bg="aquamarine", command=select_bars, width=56, activebackground="aquamarine")
+update_button4.place(x=-2,y=419)
+
+delete_button4 = tk.Button(workout_bars, text="Удалить строку", bg="aquamarine", command=delete_selected_bars, width=55, activebackground="aquamarine")
+delete_button4.place(x=400,y=419)
+
+
+
+
+notebook2.add(workout_land, text="2.23 Тренировки: Пол/Земля")
+
+land_label = tk.Label(workout_land, text="ТРЕНИРОВКИ\n-ПОЛ/ЗЕМЛЯ-", bg="aquamarine", font=("",15), width=74)
+land_label.place(x=-18,y=0)
+
+update_button5 = tk.Button(workout_land, text="Показать таблицу", bg="aquamarine", command=select_lands, width=56, activebackground="aquamarine")
+update_button5.place(x=-2,y=419)
+
+delete_button5 = tk.Button(workout_land, text="Удалить строку", bg="aquamarine", command=delete_selected_lands, width=55, activebackground="aquamarine")
+delete_button5.place(x=400,y=419)
+
+
+
+
+
+
+notebook1.add(workout_frame, text="2.2 Тренировки")
+
+
+
+
+
+
+notebook1.add(frame4, text="3.1 Упражнения")
+
+tren_label = tk.Label(frame4, text="ТАБЛИЦА УПРАЖНЕНИЙ", bg="aquamarine", font=("",15), width=74)
+tren_label.place(x=-15,y=0)
+
+
+update_button2 = tk.Button(frame4, text="Показать таблицу", bg="aquamarine", command=select_excersises, width=56, activebackground="aquamarine")
+update_button2.place(x=-2,y=445)
+
+delete_button2 = tk.Button(frame4, text="Удалить строку", bg="aquamarine", command=delete_selected_excersises, width=55, activebackground="aquamarine")
+delete_button2.place(x=400,y=445)
+
+
+excersise_name_label = tk.Label(frame4, text="Название упражнения:", bg="light blue", font=("",13))
+excersise_name_label.place(x=0,y=35)
+
+excersise_name_entry = ttk.Entry(frame4, font=("",13))
+excersise_name_entry.place(x=0,y=60)
+
+
+category_label = tk.Label(frame4, text="Категория упражнения:", bg="light blue", font=("",13))
+category_label.place(x=200,y=35)
+
+category_combo = ttk.Combobox(frame4, font=("",13), width=20, state="readonly")
+category_combo.place(x=200,y=60)
+
+
+reg_button2 = tk.Button(frame4, text="Добавить упражнение", command=send_excersises, bg="aquamarine", font=("",13), width=19)
+reg_button2.place(x=2,y=91)
+
+
+
+
+
+notebook1.add(frame5, text="3.2 Категории упражнений")
+
+category_label = tk.Label(frame5, text="ТАБЛИЦА КАТЕГОРИЙ", bg="aquamarine", font=("",15), width=74)
+category_label.place(x=-20,y=0)
+
+
+update_button3 = tk.Button(frame5, text="Показать таблицу", bg="aquamarine", command=select_categories, width=56, activebackground="aquamarine")
+update_button3.place(x=-2,y=445)
+
+delete_button3 = tk.Button(frame5, text="Удалить строку", bg="aquamarine", command=delete_selected_categories, width=55, activebackground="aquamarine")
+delete_button3.place(x=400,y=445)
+
+
+category_name_label = tk.Label(frame5, text="Название категории:", bg="light blue", font=("",13))
+category_name_label.place(x=0,y=35)
+
+category_name_entry = ttk.Entry(frame5, font=("",13))
+category_name_entry.place(x=0,y=60)
+
+reg_button3 = tk.Button(frame5, text="Добавить категорию", command=send_categories, bg="aquamarine", font=("",13), width=19)
+reg_button3.place(x=2,y=91)
+
+
+
+
+set_combo.bind("<<ComboboxSelected>>", exercises)
+sets_spinbox.config(command=exercises)
+
+
+sportsmans()
+excersises_combobox()
+categories_combobox()
+
+root.mainloop()
+
+
+
 win.mainloop()
 
 
