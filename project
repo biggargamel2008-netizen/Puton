@@ -254,3 +254,6 @@ necessary_skills
 
 создать таблицу регистрации и входа для работодалки
 
+
+CREATE TABLE rab_dat(id SERIAL PRIMARY KEY, surname VARCHAR(30) NOT NULL, name VARCHAR(30) NOT NULL, patronymic VARCHAR(30), phone VARCHAR(30) NOT NULL, email VARCHAR(100) NOT NULL, password TEXT NOT NULL);
+
