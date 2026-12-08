@@ -45,11 +45,6 @@ pod_not.tab(pod_frame1, state='disabled') #кликабельность
 
 
 """ИСКАТЕЛЬ"""
-frame2.update_idletasks()
-w = win.winfo_width()
-h = win.winfo_height()
-
-
 """РЕГИСТРАЦИЯ"""
 
 label_finder1 = Label(pod_frame3, text="Регистрация")
