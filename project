@@ -1,6 +1,545 @@
 import psycopg as ps
 from tkinter import *
 from tkinter import ttk
+
+"""Создание окна"""
+win = Tk()
+win.title("wod")
+win.geometry("500x500")
+
+connect=ps.connect(dbname="WOD",
+                 host="127.0.0.1",
+                 user="postgres",
+                 password="110299",
+                 port="5432")
+"""вкладки"""
+ntbook = ttk.Notebook()
+ntbook.pack(expand=True, fill=BOTH)
+
+frame1 = ttk.Frame(ntbook)# Работодатель
+frame2 = ttk.Frame(ntbook)# Искатель
+
+frame1.pack(fill=BOTH, expand=True)
+frame2.pack(fill=BOTH, expand=True)
+
+
+ntbook.add(frame1, text='Работодатель')
+ntbook.add(frame2, text='Соискатель')
+"""подвкладки"""
+pod_not = ttk.Notebook(frame2) # Подвкладки искателя
+pod_not.pack(fill=BOTH, expand=True)
+pod_not2 = ttk.Notebook(frame1) # Подвкладки работодателя
+pod_not2.pack(fill=BOTH, expand=True)
+
+pod_frame1 = ttk.Frame(pod_not)
+pod_frame2 = ttk.Frame(pod_not)
+pod_frame3 = ttk.Frame(pod_not)
+pod_frame4 = ttk.Frame(pod_not)
+
+pod_rab1 = ttk.Frame(pod_not2)
+pod_rab2 = ttk.Frame(pod_not2)
+pod_rab3 = ttk.Frame(pod_not2)
+pod_rab4 = ttk.Frame(pod_not2)
+
+pod_not.add(pod_frame3, text="Регистрация")
+pod_not.add(pod_frame4, text="Вход")
+pod_not.add(pod_frame1, text="Резюме")
+pod_not.add(pod_frame2, text="Вакансии")
+
+pod_not2.add(pod_rab1, text="Регистрация")
+pod_not2.add(pod_rab2, text="Вход")
+pod_not2.add(pod_rab3, text="Создание вакансии")
+pod_not2.add(pod_rab4, text="Мои вакансии")
+
+pod_not.tab(pod_frame1, state='disabled') #кликабельность
+
+
+"""ИСКАТЕЛЬ"""
+"""РЕГИСТРАЦИЯ"""
+
+label_finder1 = Label(pod_frame3, text="Регистрация")
+label_finder1.pack(pady=10)
+
+label_finder2 = Label(pod_frame3, text="Фамилия")
+label_finder2.pack()
+entry_finder1 = ttk.Entry(pod_frame3)
+entry_finder1.pack(pady=5)
+
+label_finder3 = Label(pod_frame3, text="Имя")
+label_finder3.pack()
+entry_finder2 = ttk.Entry(pod_frame3)
+entry_finder2.pack(pady=5)
+
+label_finder4 = Label(pod_frame3, text="Отчество")
+label_finder4.pack()
+entry_finder3 = ttk.Entry(pod_frame3)
+entry_finder3.pack(pady=5)
+
+label_finder5 = Label(pod_frame3, text="Номер телефона")
+label_finder5.pack()
+entry_finder4 = ttk.Entry(pod_frame3)
+entry_finder4.pack(pady=5)
+
+label_finder6 = Label(pod_frame3, text="Электронная почта")
+label_finder6.pack()
+entry_finder5 = ttk.Entry(pod_frame3)
+entry_finder5.pack(pady=5)
+
+label_finder7 = Label(pod_frame3, text="Пароль")
+label_finder7.pack()
+entry_finder6 = ttk.Entry(pod_frame3)
+entry_finder6.pack(pady=5)
+
+
+"""ДОБАВКА ДАННЫХ"""
+current_usr = None
+def regs_usr():
+    global current_usr
+    curs = connect.cursor()
+
+    surname = entry_finder1.get().strip()
+    name = entry_finder2.get().strip()
+    patronymic = entry_finder3.get().strip()
+    phone = entry_finder4.get().strip()
+    email = entry_finder5.get().strip()
+    password = entry_finder6.get().strip()
+
+    psql = """
+    INSERT INTO users(surname, name, patronymic, phone, email, password)
+    VALUES(%s,%s,%s,%s,%s,%s)
+    RETURNING id
+    """
+    curs.execute(psql,(surname, name, patronymic, phone, email, password))
+
+    """Очистка"""
+    entry_finder1.delete(0, 'end')
+    entry_finder2.delete(0, 'end')
+    entry_finder3.delete(0, 'end')
+    entry_finder4.delete(0, 'end')
+    entry_finder5.delete(0, 'end')
+    entry_finder6.delete(0, 'end')
+
+    current_usr = curs.fetchone()[0]
+    connect.commit()
+
+"""ЗАПОЛНЕНИЕ РЕЗЮМЕ"""
+label_resum = Label(pod_frame1, text="Заполните резюме")
+label_resum.pack(padx = 100, pady=20)
+
+label_resum1 = Label(pod_frame1, text="Введитее навык ,например, PostgreSQL")
+label_resum1.pack()
+
+entry_resum1 = Entry(pod_frame1, width=30)
+entry_resum1.pack(pady=5)
+
+label_table_skills = Label(pod_frame1,text="↓Ваши навыки↓")
+label_table_skills.pack(pady=5)
+
+skills_table = ttk.Treeview(pod_frame1,columns="skills",show="headings")
+skills_table.pack(pady=5)
+skills_table.heading("skills",text="skills")
+
+
+def result_skills(event=None):
+    curs = connect.cursor()
+
+    for i in skills_table.get_children():
+        skills_table.delete(i)
+    psql = "SELECT skill_name FROM skills WHERE user_id = %s"
+    curs.execute(psql,(current_usr,))
+    res = curs.fetchall()
+    for row in res:
+        skills_table.insert("","end", values=row[0])
+
+def resume():
+    curs = connect.cursor()
+    res=entry_resum1.get().strip()
+    psql = """
+    INSERT INTO skills(user_id, skill_name)
+    VALUES(%s,%s)
+    """
+    curs.execute(psql,(current_usr,res))
+    connect.commit()
+
+    entry_resum1.delete(0,'end')
+
+
+"""Вход в систему"""
+label_vhod = Label(pod_frame4, text="Войти")
+label_vhod.pack(pady=15)
+
+label_vhod1 = Label(pod_frame4, text="Введите имя")
+label_vhod1.pack(pady=5)
+
+entry_vhod = Entry(pod_frame4)
+entry_vhod.pack(pady=2)
+
+label_vhod2 = Label(pod_frame4, text="Введите пароль")
+label_vhod2.pack(pady=5)
+
+entry_vhod1 = Entry(pod_frame4)
+entry_vhod1.pack(pady=2)
+
+
+def vhod():
+    global current_usr
+    curs = connect.cursor()
+
+    name = entry_vhod.get().strip()
+    password = entry_vhod1.get().strip()
+
+    psql = """
+    SELECT * FROM users WHERE name = %s and password = %s
+    """
+    curs.execute(psql,(name,password))
+    res = curs.fetchone()
+
+    if res is None:
+        label_daInet.config(text="Ошибка в имени или пароле")
+
+    else:
+        name_zapros = res[2]
+        password_zapros = res[6]
+        if name_zapros == name and password_zapros == password:
+            label_daInet.config(text="Вы успешно вошли")
+            pod_not.tab(pod_frame1, state='normal')
+            current_usr = res[0]
+
+"""Вакансии"""
+canvas_vakans=Canvas(pod_frame2,bg="white" ,width=300, height=400)
+scrolik_vakans=Scrollbar(pod_frame2,command=canvas_vakans.yview)
+
+canvas_vakans.configure(yscrollcommand=scrolik_vakans.set)
+
+cars_cont = Frame(canvas_vakans)
+canv_win = canvas_vakans.create_window((0,0), window=cars_cont, anchor="nw")
+
+cars_cont.bind("<Configure>", lambda e: canvas_vakans.configure(scrollregion=canvas_vakans.bbox("all")))
+
+canvas_vakans.pack(side="left", fill="both", expand=True)
+scrolik_vakans.pack(side="right", fill="y")
+
+#cars_cont.pack(fill=BOTH, expand=True) #растягиваем контеинер на максимум
+
+card = Frame(cars_cont, bg="white", pady=15, bd=1, relief="solid")
+card.pack(fill=X)
+
+"""Кнопка"""
+baton_finder1 = Button(pod_frame3, text="Зарегистрироваться", command=regs_usr)
+baton_finder1.pack(pady=20)
+
+baton_resum1 = Button(pod_frame1, text="Добавить навык", command=resume)
+baton_resum1.pack(pady=10)
+
+baton_resum1 = Button(pod_frame4, text="Войти", command=vhod)
+baton_resum1.pack(pady=10)
+
+label_daInet = Label(pod_frame4, text="")
+label_daInet.pack(pady=4)
+
+def zahod_v_resume(event):
+    select_tab = pod_not.index(pod_not.select())
+    if select_tab == 2:
+        result_skills()
+pod_not.bind("<<NotebookTabChanged>>", zahod_v_resume)
+
+
+
+
+"""РАБОТОДАТЕЛЬ"""
+"""Регистрация работодателя"""
+label_finder1 = Label(pod_rab1, text="Регистрация")
+label_finder1.pack(pady=10)
+
+label_finder2 = Label(pod_rab1, text="Фамилия")
+label_finder2.pack()
+entry_finder1 = ttk.Entry(pod_rab1)
+entry_finder1.pack(pady=5)
+
+label_finder3 = Label(pod_rab1, text="Имя")
+label_finder3.pack()
+entry_finder2 = ttk.Entry(pod_rab1)
+entry_finder2.pack(pady=5)
+
+label_finder4 = Label(pod_rab1, text="Отчество")
+label_finder4.pack()
+entry_finder3 = ttk.Entry(pod_rab1)
+entry_finder3.pack(pady=5)
+
+label_finder5 = Label(pod_rab1, text="Номер телефона")
+label_finder5.pack()
+entry_finder4 = ttk.Entry(pod_rab1)
+entry_finder4.pack(pady=5)
+
+label_finder6 = Label(pod_rab1, text="Электронная почта")
+label_finder6.pack()
+entry_finder5 = ttk.Entry(pod_rab1)
+entry_finder5.pack(pady=5)
+
+label_finder7 = Label(pod_rab1, text="Пароль")
+label_finder7.pack()
+entry_finder6 = ttk.Entry(pod_rab1)
+entry_finder6.pack(pady=5)
+
+current_rab = None
+"""Добавка данных в рег. бланк работодателя"""
+def regs_rab():
+    global current_rab
+    curs = connect.cursor()
+
+    surname = entry_finder1.get().strip()
+    name = entry_finder2.get().strip()
+    patronymic = entry_finder3.get().strip()
+    phone = entry_finder4.get().strip()
+    email = entry_finder5.get().strip()
+    password = entry_finder6.get().strip()
+
+    psql = """
+    INSERT INTO rab_dat(surname, name, patronymic, phone, email, password)
+    VALUES(%s,%s,%s,%s,%s,%s)
+    RETURNING id
+    """
+    curs.execute(psql,(surname, name, patronymic, phone, email, password))
+
+    """Очистка"""
+    entry_finder1.delete(0, 'end')
+    entry_finder2.delete(0, 'end')
+    entry_finder3.delete(0, 'end')
+    entry_finder4.delete(0, 'end')
+    entry_finder5.delete(0, 'end')
+    entry_finder6.delete(0, 'end')
+
+    current_rab = curs.fetchone()[0]
+    connect.commit()
+
+"""Вход в систему со стороны работодателя"""
+label_vhod = Label(pod_rab2, text="Войти")
+label_vhod.pack(pady=15)
+
+label_vhod1 = Label(pod_rab2, text="Введите имя")
+label_vhod1.pack(pady=5)
+
+entry_vhod_rab = ttk.Entry(pod_rab2)
+entry_vhod_rab.pack(pady=2)
+
+label_vhod2 = Label(pod_rab2, text="Введите пароль")
+label_vhod2.pack(pady=5)
+
+entry_vhod_rab1 = ttk.Entry(pod_rab2)
+entry_vhod_rab1.pack(pady=2)
+
+lablik_rab_vhod1 = Label(pod_rab2, text="")
+lablik_rab_vhod1.pack(pady=2)
+
+def vhod_rab():
+    global current_rab
+    curs = connect.cursor()
+    name = entry_vhod_rab.get().strip()
+    password = entry_vhod_rab1.get().strip()
+    psql = """
+    SELECT * FROM rab_dat WHERE name = %s and password = %s
+    """
+    curs.execute(psql,(name,password))
+    res = curs.fetchone()
+
+    if res is None:
+        lablik_rab_vhod1.config(text="Ошибка в имени или пароле")
+
+    else:
+        name_zapros = res[2]
+        password_zapros = res[6]
+        if name_zapros == name and password_zapros == password:
+            lablik_rab_vhod1.config(text="Вы успешно вошли")
+            #pod_not.tab(pod_rab2, state='normal')
+            current_rab = res[0]
+
+"""Создание вакансии"""
+label_vakans = Label(pod_rab3,text="Здесь вы создаёте свои вакансии")
+label_vakans.pack(pady=15)
+
+label_vakans1 = Label(pod_rab3,text="Впишите название вакансии")
+label_vakans1.pack(pady=1)
+
+name_vakans1 = ttk.Entry(pod_rab3)
+name_vakans1.pack(pady=2)
+
+label_vakans2 = Label(pod_rab3, text="Название компании")
+label_vakans2.pack(pady=1)
+
+name_comapany2 = ttk.Entry(pod_rab3)
+name_comapany2.pack(pady=2)
+
+label_vakans4 = Label(pod_rab3, text="Зарплата")
+label_vakans4.pack(pady=1)
+
+zp_rab1 = ttk.Entry(pod_rab3, width=30)
+zp_rab1.pack(pady=2)
+
+
+
+def create_vakans():
+    global current_rab,result_job
+    curs=connect.cursor()
+
+    title=name_vakans1.get().strip()
+    company=name_comapany2.get().strip()
+    zp=zp_rab1.get().strip()
+
+    if current_rab is None:
+        label_vakans4.config(text="Авторизация прежде всего")
+        return
+    if not title or not company or not zp:
+        label_vakans4.config(text="Поля не должны быть пустыми")
+        return
+
+    psql_job = """
+    INSERT INTO job_openings(title, company, zp,employer_id)
+    VALUES (%s, %s, %s, %s)
+    RETURNING id"""
+    curs.execute(psql_job,(title,company,zp,current_rab))
+
+    result_job = curs.fetchone()[0]
+
+    name_vakans1.delete(0, 'end')
+    name_comapany2.delete(0, 'end')
+    zp_rab1.delete(0, 'end')
+
+    connect.commit()
+
+
+"""Кнопки (работодатель)"""
+baton_vakans_reg1 = Button(pod_rab3, text="Создать вакансию", command=create_vakans)
+baton_vakans_reg1.pack(pady=2)
+
+space_vakans1 = Label(pod_rab3, text="") # пробел между виджетами
+space_vakans1.pack(pady=10)
+
+label_vakans3 = Label(pod_rab3, text="Какие навыки требуются?")
+label_vakans3.pack(pady=2)
+
+skills_rab1 = ttk.Entry(pod_rab3, width=30)
+skills_rab1.pack(pady=1)
+
+label_vakans6 = Label(pod_rab3, text="Из списка выберите ту таблицу, в которую добавите навык")
+label_vakans6.pack(pady=2)
+
+vakans=[]
+vakans_ids = []
+rab_vakans_box = ttk.Combobox(pod_rab3, values=vakans)
+rab_vakans_box.pack(pady=2)
+"""Выбор вакансии текущего работодателя, для добавки данных"""
+def ids_vak():
+    global current_rab, vakans, vakans_ids
+    if current_rab is None:
+        label_vakans4.config(text="Авторизация прежде всего")
+        return
+    curs = connect.cursor()
+    zapros = f"""SELECT id, title FROM job_openings WHERE employer_id = {current_rab}"""
+    curs.execute(zapros)
+    res = curs.fetchall()
+
+    vakans.clear()
+    vakans_ids.clear()
+
+    for row in res:
+        vakans_ids.append(row[0])  # ID вакансии (для БД)
+        vakans.append(row[1])  # Название (для Combox)
+
+    rab_vakans_box['values'] = vakans
+def add_skill_on_vakans(event=None):
+    global current_rab,job_id
+    if current_rab is None:
+        label_vakans4.config(text="Авторизация прежде всего")
+        return
+    curs = connect.cursor()
+    seceted_index = rab_vakans_box.current() # возвращает порядковый номер выбранной строки
+    job_id = vakans_ids[seceted_index]
+    skill_name_vakans = skills_rab1.get().strip()
+    psql="""INSERT INTO necessary_skills(job_id, skill_name) VALUES(%s, %s)"""
+    curs.execute(psql,(job_id,skill_name_vakans))
+    connect.commit()
+rab_vakans_box.bind("<<ComboboxSelected>>", add_skill_on_vakans)
+
+baton_vakans_reg1 = Button(pod_rab3, text="Добавить навык к вакансии", command=add_skill_on_vakans)
+baton_vakans_reg1.pack(pady=2)
+
+baton_vakans_reg2 = Button(pod_rab3, text="Увидеть вакансии", command=ids_vak)
+baton_vakans_reg2.pack(pady=2)
+
+label_vakans4 = Label(pod_rab3, text="")
+label_vakans4.pack(pady=2)
+
+"""МОИ ВАКАНСИИ"""
+canvas_vakans_rab1=Canvas(pod_rab4,bg="white" ,width=300, height=400)
+scrolik_vakans_rab1=Scrollbar(pod_rab4,command=canvas_vakans_rab1.yview)
+
+canvas_vakans_rab1.configure(yscrollcommand=scrolik_vakans_rab1.set)
+
+cars_cont_rab1 = Frame(canvas_vakans_rab1)
+canv_win_rab1 = canvas_vakans_rab1.create_window((0,0), window=cars_cont_rab1, anchor="nw")
+
+cars_cont_rab1.bind("<Configure>", lambda e: canvas_vakans_rab1.configure(scrollregion=canvas_vakans_rab1.bbox("all")))
+
+canvas_vakans_rab1.pack(side="left", fill="both", expand=True)
+scrolik_vakans_rab1.pack(side="right", fill="y")
+
+cars_cont_rab1.pack(fill=BOTH, expand=True) #растягиваем контеинер на максимум
+
+def add_tabl_my_vakans():
+    global current_rab
+    curs = connect.cursor()
+    psql = """
+    SELECT id,title, company, zp FROM job_openings WHERE employer_id = %s
+    """
+    curs.execute(psql,(current_rab,))
+    res = curs.fetchall()
+
+    """добавляем название, компанию и зп вакансии"""
+    for word in res:
+        card_rab1 = Frame(cars_cont_rab1, bg="white", pady=15, bd=1,relief="solid")  # здесь кладутся виджеты, собираемые в карточку
+        card_rab1.pack(fill=X)
+        id=word[0]
+        title0 = word[1]
+        lablik_vakans = Label(card_rab1,text=title0)
+        lablik_vakans.pack(anchor=NW)
+        title1 = word[2]
+        lablik_vakans = Label(card_rab1, text=title1)
+        lablik_vakans.pack(anchor=NW)
+        title2 = word[3 ]
+        lablik_vakans = Label(card_rab1, text=title2)
+        lablik_vakans.pack(anchor=NW)
+        """к этой же вакансии прикручиваем скилы"""
+        psql_skills = """
+        SELECT  skill_name FROM necessary_skills WHERE job_id = %s"""
+        curs.execute(psql_skills,(id,))
+        itog_skills = [s[0] for s in curs.fetchall()] # требуемые навыки
+        print(itog_skills)
+
+
+"""Баттонсы"""
+baton_rab_reg1 = Button(pod_rab1, text="Зарегистрироваться", command=regs_rab)
+baton_rab_reg1.pack(pady=20)
+
+baton_vhod_rab1 = Button(pod_rab2, text="Войти", command=vhod_rab)
+baton_vhod_rab1.pack(pady=20)
+
+baton_my_vakans1 = Button(pod_rab4, text="Увидеть мои вакансии", command=add_tabl_my_vakans)
+baton_my_vakans1.pack(pady=2)
+
+win.mainloop()
+
+
+
+
+
+
+
+
+================================
+
+import psycopg as ps
+from tkinter import *
+from tkinter import ttk
 """Создание окна"""
 win = Tk()
 win.title("client")
