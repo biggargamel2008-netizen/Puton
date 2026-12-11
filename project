@@ -457,6 +457,7 @@ def add_skill_on_vakans(event=None):
     skill_name_vakans = skills_rab1.get().strip()
     psql="""INSERT INTO necessary_skills(job_id, skill_name) VALUES(%s, %s)"""
     curs.execute(psql,(job_id,skill_name_vakans))
+    skills_rab1.delete(0,'end')
     connect.commit()
 rab_vakans_box.bind("<<ComboboxSelected>>", add_skill_on_vakans)
 
@@ -512,8 +513,11 @@ def add_tabl_my_vakans():
         psql_skills = """
         SELECT  skill_name FROM necessary_skills WHERE job_id = %s"""
         curs.execute(psql_skills,(id,))
-        itog_skills = [s[0] for s in curs.fetchall()] # требуемые навыки
-        print(itog_skills)
+       # itog_skills = [s[0] for s in curs.fetchall()] # требуемые навыки
+        itog_skills1 = curs.fetchall()
+        print(itog_skills1)
+        lablik_vakans_skill = Label(card_rab1, text=itog_skills1)
+        lablik_vakans_skill.pack()
 
 
 """Баттонсы"""
@@ -527,7 +531,6 @@ baton_my_vakans1 = Button(pod_rab4, text="Увидеть мои вакансии
 baton_my_vakans1.pack(pady=2)
 
 win.mainloop()
-
 
 
 
