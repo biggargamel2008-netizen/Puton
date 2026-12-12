@@ -538,107 +538,6 @@ win.mainloop()
 
 
 
-================================
-
-import psycopg as ps
-from tkinter import *
-from tkinter import ttk
-"""Создание окна"""
-win = Tk()
-win.title("client")
-win.geometry("500x500")
-
-connect=ps.connect(dbname="WOD",
-                 host="127.0.0.1",
-                 user="postgres",
-                 password="110299",
-                 port="5432")
-connect.autocommit = True
-
-
-"""Все таблицы базы"""
-def btables():
-    curs = connect.cursor()
-    curs.execute("""
-        SELECT table_name
-        FROM information_schema.tables
-        WHERE table_schema = 'public'
-        ORDER BY table_name;
-        """)
-    tabliki = curs.fetchall()
-    return tabliki
-
-
-"""Выбранная таблица"""
-znach=[]
-trew1 = ttk.Treeview(show="headings")
-def selected(event):
-    global slct
-    slct = combox1.get()
-    curs = connect.cursor()
-    curs.execute(f"""
-        SELECT * FROM {slct}        
-        """)
-    rowiki = curs.fetchall()
-    headres = [namiki.name for namiki in curs.description]
-    """Таблица значений"""
-    trew1.delete(*trew1.get_children())
-    trew1.place(x=160, y=0)
-    trew1["columns"] = headres
-
-
-
-    for col in headres:
-        trew1.heading(col, text=col)
-        trew1.column(col, width=120, anchor="w")
-    for row in rowiki:
-        trew1.insert("", "end", values=row)
-
-"""Все таблицы"""
-tables = btables()
-combox1 = ttk.Combobox(values=tables)
-combox1.pack(anchor=NW)
-combox1.bind("<<ComboboxSelected>>", selected)
-
-def del_dann():
-    global slct
-    curs = connect.cursor()
-
-    id = trew1.focus()
-
-    real_id = trew1.item(id,'values')
-    db_id = real_id[0]
-
-    psql = f"""
-    DELETE FROM {slct} WHERE id = %s"""
-    curs.execute(psql,(db_id,))
-baton_del100 = Button(text="Удалить запись", command=del_dann)
-baton_del100.place(x=160,y=260)
-win.mainloop()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -738,18 +637,21 @@ def send_excersises():
     name = excersise_name_entry.get().strip()
     category = category_combo.get().strip()
 
-    if not name and not category:
-        print("Заполните поля!")
+    if not name or not category:
+        excersise_error.place(x=410, y=55)
         return
+
 
     try:
         with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
             with conn.cursor() as cursor:
+                excersise_error.place_forget()
                 sql = f"insert into excersises (category, name) values ('{name}', '{category}')"
                 cursor.execute(sql)
 
         excersise_name_entry.delete(0, tk.END)
         category_combo.delete(0, tk.END)
+        category_combo.set('')
 
         excersises_combobox()
         select_excersises()
@@ -760,12 +662,13 @@ def send_excersises():
 def send_categories():
     name = category_name_entry.get().strip()
     if not name:
-        print("Заполните поля!")
+        category_error.place(x=190, y=55)
         return
 
     try:
         with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
             with conn.cursor() as cursor:
+                category_error.place_forget()
                 sql = f"insert into categories (name) values ('{name}')"
                 cursor.execute(sql)
 
@@ -1371,15 +1274,14 @@ def categories_combobox():
         with psycopg2.connect(dbname=DB_NAME, user=DB_USER, password=DB_PASS, host=DB_HOST, port=DB_PORT) as conn:
             with conn.cursor() as cursor:
 
-                sql = "SELECT CONCAT_WS('-', category, name) FROM excersises ORDER BY id"
+                sql = "SELECT name FROM categories ORDER BY id"
                 cursor.execute(sql)
                 rows = cursor.fetchall()
 
-                excersises_list = [row[0] for row in rows]
                 categories_list = [row[0] for row in rows]
+                category_combo['values'] = categories_list
 
-                category_combo['values'] = excersises_list
-                category_combo2['values'] = categories_list
+
 
 
     except psycopg2.Error as e:
@@ -1540,7 +1442,6 @@ def exercises(*args):
 def show_history(*args):
 
     sportsman = history_combo.get()
-    category = history_category_combo.get()
 
     for i in tree_history.get_children():
         tree_history.delete(i)
@@ -1874,8 +1775,8 @@ history_combo.place(x=0,y=60)
 category_label = tk.Label(frame_history, text="Выберите категорию:", font=("", 13), bg="light blue")
 category_label.place(x=350, y=35)
 
-category_combo = ttk.Combobox(frame_history, font=("",13), width=35, state="readonly")
-category_combo.place(x=350,y=60)
+history_category_combo = ttk.Combobox(frame_history, font=("",13), width=35, state="readonly")
+history_category_combo.place(x=350,y=60)
 
 
 
@@ -1914,14 +1815,16 @@ excersise_name_entry.place(x=0,y=60)
 category_label = tk.Label(frame4, text="Категория упражнения:", bg="light blue", font=("",13))
 category_label.place(x=200,y=35)
 
-category_combo2 = ttk.Combobox(frame4, font=("",13), width=20, state="readonly")
-category_combo2.place(x=200,y=60)
+category_combo = ttk.Combobox(frame4, font=("",13), width=20, state="readonly")
+category_combo.place(x=200,y=60)
 
 
 reg_button2 = tk.Button(frame4, text="Добавить упражнение", command=send_excersises, bg="aquamarine", font=("",13), width=19)
 reg_button2.place(x=2,y=91)
 
 
+
+excersise_error = tk.Label(frame4, text="Не указано название\nупражнения/категории", bg="light blue", fg="dark red")
 
 
 
@@ -1948,11 +1851,16 @@ reg_button3 = tk.Button(frame5, text="Добавить категорию", comm
 reg_button3.place(x=2,y=91)
 
 
+category_error = tk.Label(frame5, text="Не указано название\nкатегории", bg="light blue", fg="dark red")
+
+
+
+
 
 
 set_combo.bind("<<ComboboxSelected>>", lambda e: (exercises(), check_widgets()))
 history_combo.bind("<<ComboboxSelected>>", show_history)
-category_combo2.bind("<<ComboboxSelected>>", show_history)
+
 
 sets_spinbox.config(command=exercises)
 
