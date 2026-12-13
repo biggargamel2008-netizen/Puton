@@ -40,6 +40,7 @@ pod_rab1 = ttk.Frame(pod_not2)
 pod_rab2 = ttk.Frame(pod_not2)
 pod_rab3 = ttk.Frame(pod_not2)
 pod_rab4 = ttk.Frame(pod_not2)
+pod_rab5 = ttk.Frame(pod_not2)
 
 pod_not.add(pod_frame3, text="Регистрация")
 pod_not.add(pod_frame4, text="Вход")
@@ -50,6 +51,7 @@ pod_not2.add(pod_rab1, text="Регистрация")
 pod_not2.add(pod_rab2, text="Вход")
 pod_not2.add(pod_rab3, text="Создание вакансии")
 pod_not2.add(pod_rab4, text="Мои вакансии")
+pod_not2.add(pod_rab5, text="Все вакансии")
 
 pod_not.tab(pod_frame1, state='disabled') #кликабельность
 
@@ -206,7 +208,7 @@ def vhod():
             current_usr = res[0]
 
 """Вакансии"""
-canvas_vakans=Canvas(pod_frame2,bg="white" ,width=300, height=400)
+canvas_vakans=Canvas(pod_frame2,bg="white")
 scrolik_vakans=Scrollbar(pod_frame2,command=canvas_vakans.yview)
 
 canvas_vakans.configure(yscrollcommand=scrolik_vakans.set)
@@ -222,9 +224,31 @@ scrolik_vakans.pack(side="right", fill="y")
 #cars_cont.pack(fill=BOTH, expand=True) #растягиваем контеинер на максимум
 
 card = Frame(cars_cont, bg="white", pady=15, bd=1, relief="solid")
-card.pack(fill=X)
+card.pack(fill=X,  ipadx=130)
+
+"""показ всех вакансий соискателя"""
+def sois_vsevakans():
+    curs = connect.cursor()
+    curs.execute('SELECT title, company, zp FROM job_openings')
+    res_vse=curs.fetchall()
+    for vse in res_vse:
+        card_vserab1 = Frame(cars_cont, bg="white", pady=15, bd=1, relief="solid")  # здесь кладутся виджеты, собираемые в карточку
+        card_vserab1.pack(fill=X, ipadx=130)
+
+        vsetitle0 = vse[0]
+        lablik_vakans = Label(card_vserab1, text=vsetitle0)
+        lablik_vakans.pack(anchor=NW)
+        vsetitle1 = vse[1]
+        lablik_vakans = Label(card_vserab1, text=vsetitle1)
+        lablik_vakans.pack(anchor=NW)
+        vsetitle2 = vse[2]
+        lablik_vakans = Label(card_vserab1, text=vsetitle2)
+        lablik_vakans.pack(anchor=NW)
 
 """Кнопка"""
+baton_vse = Button(pod_frame2, text="Увидеть все вакансии", command=sois_vsevakans)
+baton_vse.place(x=365,y=0)
+
 baton_finder1 = Button(pod_frame3, text="Зарегистрироваться", command=regs_usr)
 baton_finder1.pack(pady=20)
 
@@ -471,7 +495,7 @@ label_vakans4 = Label(pod_rab3, text="")
 label_vakans4.pack(pady=2)
 
 """МОИ ВАКАНСИИ"""
-canvas_vakans_rab1=Canvas(pod_rab4,bg="white" ,width=300, height=400)
+canvas_vakans_rab1=Canvas(pod_rab4,bg="white")
 scrolik_vakans_rab1=Scrollbar(pod_rab4,command=canvas_vakans_rab1.yview)
 
 canvas_vakans_rab1.configure(yscrollcommand=scrolik_vakans_rab1.set)
@@ -484,7 +508,7 @@ cars_cont_rab1.bind("<Configure>", lambda e: canvas_vakans_rab1.configure(scroll
 canvas_vakans_rab1.pack(side="left", fill="both", expand=True)
 scrolik_vakans_rab1.pack(side="right", fill="y")
 
-cars_cont_rab1.pack(fill=BOTH, expand=True) #растягиваем контеинер на максимум
+#cars_cont_rab1.pack(fill=BOTH, expand=True) #растягиваем контеинер на максимум
 
 def add_tabl_my_vakans():
     global current_rab
@@ -498,7 +522,7 @@ def add_tabl_my_vakans():
     """добавляем название, компанию и зп вакансии"""
     for word in res:
         card_rab1 = Frame(cars_cont_rab1, bg="white", pady=15, bd=1,relief="solid")  # здесь кладутся виджеты, собираемые в карточку
-        card_rab1.pack(fill=X)
+        card_rab1.pack(fill=X, ipadx=98)
         id=word[0]
         title0 = word[1]
         lablik_vakans = Label(card_rab1,text=title0)
@@ -506,21 +530,56 @@ def add_tabl_my_vakans():
         title1 = word[2]
         lablik_vakans = Label(card_rab1, text=title1)
         lablik_vakans.pack(anchor=NW)
-        title2 = word[3 ]
+        title2 = word[3]
         lablik_vakans = Label(card_rab1, text=title2)
         lablik_vakans.pack(anchor=NW)
         """к этой же вакансии прикручиваем скилы"""
         psql_skills = """
         SELECT  skill_name FROM necessary_skills WHERE job_id = %s"""
         curs.execute(psql_skills,(id,))
-       # itog_skills = [s[0] for s in curs.fetchall()] # требуемые навыки
         itog_skills1 = curs.fetchall()
-        print(itog_skills1)
         lablik_vakans_skill = Label(card_rab1, text=itog_skills1)
         lablik_vakans_skill.pack()
 
+"""ВСЕ ВАКАНСИИ"""
+canvas_vsevakans_rab1=Canvas(pod_rab5,bg="white")
+scrolik_vsevakans_rab1=Scrollbar(pod_rab5,command=canvas_vsevakans_rab1.yview)
+
+canvas_vsevakans_rab1.configure(yscrollcommand=scrolik_vsevakans_rab1.set)
+
+cars_vsecont_rab1 = Frame(canvas_vsevakans_rab1)
+canv_vsewin_rab1 = canvas_vsevakans_rab1.create_window((0,0), window=cars_vsecont_rab1, anchor="nw")
+
+cars_vsecont_rab1.bind("<Configure>", lambda e: canvas_vsevakans_rab1.configure(scrollregion=canvas_vsevakans_rab1.bbox("all")))
+
+canvas_vsevakans_rab1.pack(side="left", fill="both", expand=True)
+scrolik_vsevakans_rab1.pack(side="right", fill="y")
+
+#cars_vsecont_rab1.pack(fill=BOTH, expand=True) #растягиваем контеинер на максимум
+
+"""показ всех вакансий"""
+def vsevakans():
+    curs = connect.cursor()
+    curs.execute('SELECT title, company, zp FROM job_openings')
+    res_vse=curs.fetchall()
+    for vse in res_vse:
+        card_vserab1 = Frame(cars_vsecont_rab1, bg="white", pady=15, bd=1, relief="solid")  # здесь кладутся виджеты, собираемые в карточку
+        card_vserab1.pack(fill=X, ipadx=130)
+
+        vsetitle0 = vse[0]
+        lablik_vakans = Label(card_vserab1, text=vsetitle0)
+        lablik_vakans.pack(anchor=NW)
+        vsetitle1 = vse[1]
+        lablik_vakans = Label(card_vserab1, text=vsetitle1)
+        lablik_vakans.pack(anchor=NW)
+        vsetitle2 = vse[2]
+        lablik_vakans = Label(card_vserab1, text=vsetitle2)
+        lablik_vakans.pack(anchor=NW)
 
 """Баттонсы"""
+baton_vse = Button(pod_rab5, text="Увидеть все вакансии", command=vsevakans)
+baton_vse.place(x=365,y=0)
+
 baton_rab_reg1 = Button(pod_rab1, text="Зарегистрироваться", command=regs_rab)
 baton_rab_reg1.pack(pady=20)
 
@@ -528,7 +587,7 @@ baton_vhod_rab1 = Button(pod_rab2, text="Войти", command=vhod_rab)
 baton_vhod_rab1.pack(pady=20)
 
 baton_my_vakans1 = Button(pod_rab4, text="Увидеть мои вакансии", command=add_tabl_my_vakans)
-baton_my_vakans1.pack(pady=2)
+baton_my_vakans1.place(x=365,y=0)
 
 win.mainloop()
 
