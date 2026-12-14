@@ -9,7 +9,7 @@ win = Tk()
 win.title("wod")
 win.geometry("500x500")
 
-connect=ps.connect(dbname="WOD",
+connect=ps.connect(dbname="wod",
                  host="127.0.0.1",
                  user="postgres",
                  password="110299",
@@ -36,7 +36,7 @@ pod_not2.pack(fill=BOTH, expand=True)
 pod_frame1 = Frame(pod_not)
 pod_frame2 = Frame(pod_not)
 pod_frame3 = Frame(pod_not, bg="#a7d9b2")
-pod_frame4 = Frame(pod_not)
+pod_frame4 = Frame(pod_not, bg="#a7d9b2")
 
 pod_rab1 = Frame(pod_not2)
 pod_rab2 = Frame(pod_not2)
@@ -56,58 +56,50 @@ pod_not2.add(pod_rab4, text="Мои вакансии")
 pod_not2.add(pod_rab5, text="Все вакансии")
 
 pod_not.tab(pod_frame1, state='disabled') #кликабельность
+
 """ИЗОБРАЖЕНИЯ"""
-img_WOD1 = tkinter.PhotoImage(file='C:/Users/Пользователь/Downloads/WOD.png')
+img_WOD1 = tkinter.PhotoImage(file='C:/Users/user/Downloads/WOD.png')
 img_WOD = img_WOD1.subsample(20,20)
 
 """СОИСКАТЕЛЬ"""
 """РЕГИСТРАЦИЯ"""
-label_finder_img1 = Label(pod_frame3, image=img_WOD)
-label_finder_img1.config(bg="#a7d9b2")
+label_finder_img1 = Label(pod_frame3, image=img_WOD, bg='#a7d9b2')
 label_finder_img1.pack(anchor=NW)
 
-label_finder1 = Label(pod_frame3, text="Регистрация")
-label_finder1.config(bg="#a7d9b2")
+label_finder1 = Label(pod_frame3, text="Регистрация",bg='#a7d9b2')
 label_finder1.pack(pady=10)
 
-label_finder2 = Label(pod_frame3, text="Фамилия")
-label_finder2.config(bg="#a7d9b2")
+label_finder2 = Label(pod_frame3, text="Фамилия", bg='#a7d9b2')
 label_finder2.pack()
 entry_finder1 = ttk.Entry(pod_frame3)
 entry_finder1.pack(pady=5)
 
-label_finder3 = Label(pod_frame3, text="Имя")
-label_finder3.config(bg="#a7d9b2")
+label_finder3 = Label(pod_frame3, text="Имя", bg='#a7d9b2')
 label_finder3.pack()
 entry_finder2 = ttk.Entry(pod_frame3)
 entry_finder2.pack(pady=5)
 
-label_finder4 = Label(pod_frame3, text="Отчество")
-label_finder4.config(bg="#a7d9b2")
+label_finder4 = Label(pod_frame3, text="Отчество", bg='#a7d9b2')
 label_finder4.pack()
 entry_finder3 = ttk.Entry(pod_frame3)
 entry_finder3.pack(pady=5)
 
-label_finder5 = Label(pod_frame3, text="Номер телефона")
-label_finder5.config(bg="#a7d9b2")
+label_finder5 = Label(pod_frame3, text="Номер телефона", bg='#a7d9b2')
 label_finder5.pack()
 entry_finder4 = ttk.Entry(pod_frame3)
 entry_finder4.pack(pady=5)
 
-label_finder6 = Label(pod_frame3, text="Электронная почта")
-label_finder6.config(bg="#a7d9b2")
+label_finder6 = Label(pod_frame3, text="Электронная почта", bg='#a7d9b2')
 label_finder6.pack()
 entry_finder5 = ttk.Entry(pod_frame3)
 entry_finder5.pack(pady=5)
 
-label_finder7 = Label(pod_frame3, text="Пароль")
-label_finder7.config(bg="#a7d9b2")
+label_finder7 = Label(pod_frame3, text="Пароль", bg='#a7d9b2')
 label_finder7.pack()
 entry_finder6 = ttk.Entry(pod_frame3)
 entry_finder6.pack(pady=5)
 
-label_finder8 = Label(pod_frame3, text="")
-label_finder8.config(bg="#a7d9b2")
+label_finder8 = Label(pod_frame3, text="", bg='#a7d9b2')
 label_finder8.pack()
 
 
@@ -126,10 +118,12 @@ def regs_usr():
 
     psql = """
     INSERT INTO users(surname, name, patronymic, phone, email, password)
-    VALUES(%s,%s,%s,%s,%s,%s)
+    VALUES(%s, %s, %s, %s, %s, %s)
     RETURNING id
     """
     curs.execute(psql,(surname, name, patronymic, phone, email, password))
+
+    current_usr = curs.fetchone()[0]
 
     """Очистка"""
     entry_finder1.delete(0, 'end')
@@ -140,7 +134,7 @@ def regs_usr():
     entry_finder6.delete(0, 'end')
 
     label_finder8.config(text="Вы успешно зарегистрировались ✅")
-    current_usr = curs.fetchone()[0]
+
     connect.commit()
 
 """ЗАПОЛНЕНИЕ РЕЗЮМЕ"""
@@ -186,16 +180,16 @@ def resume():
 
 
 """Вход в систему"""
-label_vhod = Label(pod_frame4, text="Войти")
+label_vhod = Label(pod_frame4, text="Войти", bg='#a7d9b2')
 label_vhod.pack(pady=15)
 
-label_vhod1 = Label(pod_frame4, text="Введите имя")
+label_vhod1 = Label(pod_frame4, text="Введите имя", bg='#a7d9b2')
 label_vhod1.pack(pady=5)
 
 entry_vhod = Entry(pod_frame4)
 entry_vhod.pack(pady=2)
 
-label_vhod2 = Label(pod_frame4, text="Введите пароль")
+label_vhod2 = Label(pod_frame4, text="Введите пароль", bg='#a7d9b2')
 label_vhod2.pack(pady=5)
 
 entry_vhod1 = Entry(pod_frame4)
@@ -269,6 +263,7 @@ baton_vse = Button(pod_frame2, text="Увидеть все вакансии", co
 baton_vse.place(x=365,y=0)
 
 baton_finder1 = Button(pod_frame3, text="Зарегистрироваться", command=regs_usr)
+baton_finder1.config(bg="#a8f976")
 baton_finder1.pack(pady=20)
 
 baton_resum1 = Button(pod_frame1, text="Добавить навык", command=resume)
@@ -277,7 +272,7 @@ baton_resum1.pack(pady=10)
 baton_resum1 = Button(pod_frame4, text="Войти", command=vhod)
 baton_resum1.pack(pady=10)
 
-label_daInet = Label(pod_frame4, text="")
+label_daInet = Label(pod_frame4, text="", bg='#a7d9b2')
 label_daInet.pack(pady=4)
 
 def zahod_v_resume(event):
@@ -294,38 +289,38 @@ pod_not.bind("<<NotebookTabChanged>>", zahod_v_resume)
 label_rab_img1 = Label(pod_rab1, image=img_WOD)
 label_rab_img1.pack(anchor=NW)
 
-label_finder1 = Label(pod_rab1, text="Регистрация")
-label_finder1.pack(pady=10)
+label_finder1_rab1 = Label(pod_rab1, text="Регистрация")
+label_finder1_rab1.pack(pady=10)
 
-label_finder2 = Label(pod_rab1, text="Фамилия")
-label_finder2.pack()
-entry_finder1 = ttk.Entry(pod_rab1)
-entry_finder1.pack(pady=5)
+label_finder2_rab2 = Label(pod_rab1, text="Фамилия")
+label_finder2_rab2.pack()
+entry_finder_rab1 = ttk.Entry(pod_rab1)
+entry_finder_rab1.pack(pady=5)
 
-label_finder3 = Label(pod_rab1, text="Имя")
-label_finder3.pack()
-entry_finder2 = ttk.Entry(pod_rab1)
-entry_finder2.pack(pady=5)
+label_finder3_rab3 = Label(pod_rab1, text="Имя")
+label_finder3_rab3.pack()
+entry_finder2_rab2 = ttk.Entry(pod_rab1)
+entry_finder2_rab2.pack(pady=5)
 
-label_finder4 = Label(pod_rab1, text="Отчество")
-label_finder4.pack()
-entry_finder3 = ttk.Entry(pod_rab1)
-entry_finder3.pack(pady=5)
+label_finder4_rab4 = Label(pod_rab1, text="Отчество")
+label_finder4_rab4.pack()
+entry_finder3_rab3 = ttk.Entry(pod_rab1)
+entry_finder3_rab3.pack(pady=5)
 
-label_finder5 = Label(pod_rab1, text="Номер телефона")
-label_finder5.pack()
-entry_finder4 = ttk.Entry(pod_rab1)
-entry_finder4.pack(pady=5)
+label_finder5_rab5 = Label(pod_rab1, text="Номер телефона")
+label_finder5_rab5.pack()
+entry_finder4_rab4 = ttk.Entry(pod_rab1)
+entry_finder4_rab4.pack(pady=5)
 
-label_finder6 = Label(pod_rab1, text="Электронная почта")
-label_finder6.pack()
-entry_finder5 = ttk.Entry(pod_rab1)
-entry_finder5.pack(pady=5)
+label_finder6_rab6 = Label(pod_rab1, text="Электронная почта")
+label_finder6_rab6.pack()
+entry_finder5_rab5 = ttk.Entry(pod_rab1)
+entry_finder5_rab5.pack(pady=5)
 
-label_finder7 = Label(pod_rab1, text="Пароль")
-label_finder7.pack()
-entry_finder6 = ttk.Entry(pod_rab1)
-entry_finder6.pack(pady=5)
+label_finder7_rab7 = Label(pod_rab1, text="Пароль")
+label_finder7_rab7.pack()
+entry_finder6_rab6 = ttk.Entry(pod_rab1)
+entry_finder6_rab6.pack(pady=5)
 
 current_rab = None
 """Добавка данных в рег. бланк работодателя"""
@@ -333,12 +328,12 @@ def regs_rab():
     global current_rab
     curs = connect.cursor()
 
-    surname = entry_finder1.get().strip()
-    name = entry_finder2.get().strip()
-    patronymic = entry_finder3.get().strip()
-    phone = entry_finder4.get().strip()
-    email = entry_finder5.get().strip()
-    password = entry_finder6.get().strip()
+    surname = entry_finder_rab1.get().strip()
+    name = entry_finder2_rab2.get().strip()
+    patronymic = entry_finder3_rab3.get().strip()
+    phone = entry_finder4_rab4.get().strip()
+    email = entry_finder5_rab5.get().strip()
+    password = entry_finder6_rab6.get().strip()
 
     psql = """
     INSERT INTO rab_dat(surname, name, patronymic, phone, email, password)
@@ -348,28 +343,28 @@ def regs_rab():
     curs.execute(psql,(surname, name, patronymic, phone, email, password))
 
     """Очистка"""
-    entry_finder1.delete(0, 'end')
-    entry_finder2.delete(0, 'end')
-    entry_finder3.delete(0, 'end')
-    entry_finder4.delete(0, 'end')
-    entry_finder5.delete(0, 'end')
-    entry_finder6.delete(0, 'end')
+    entry_finder_rab1.delete(0, 'end')
+    entry_finder2_rab2.delete(0, 'end')
+    entry_finder3_rab3.delete(0, 'end')
+    entry_finder4_rab4.delete(0, 'end')
+    entry_finder5_rab5.delete(0, 'end')
+    entry_finder6_rab6.delete(0, 'end')
 
     current_rab = curs.fetchone()[0]
     connect.commit()
 
 """Вход в систему со стороны работодателя"""
-label_vhod = Label(pod_rab2, text="Войти")
-label_vhod.pack(pady=15)
+label_vhod_rab = Label(pod_rab2, text="Войти")
+label_vhod_rab.pack(pady=15)
 
-label_vhod1 = Label(pod_rab2, text="Введите имя")
-label_vhod1.pack(pady=5)
+label_vhod_rab1 = Label(pod_rab2, text="Введите имя")
+label_vhod_rab1.pack(pady=5)
 
 entry_vhod_rab = ttk.Entry(pod_rab2)
 entry_vhod_rab.pack(pady=2)
 
-label_vhod2 = Label(pod_rab2, text="Введите пароль")
-label_vhod2.pack(pady=5)
+label_vhod_rab2 = Label(pod_rab2, text="Введите пароль")
+label_vhod_rab2.pack(pady=5)
 
 entry_vhod_rab1 = ttk.Entry(pod_rab2)
 entry_vhod_rab1.pack(pady=2)
