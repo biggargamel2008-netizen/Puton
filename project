@@ -9,7 +9,7 @@ win = Tk()
 win.title("wod")
 win.geometry("500x500")
 
-connect=ps.connect(dbname="wod",
+connect=ps.connect(dbname="WOD",
                  host="127.0.0.1",
                  user="postgres",
                  password="110299",
@@ -33,16 +33,16 @@ pod_not.pack(fill=BOTH, expand=True)
 pod_not2 = ttk.Notebook(frame1) # Подвкладки работодателя
 pod_not2.pack(fill=BOTH, expand=True)
 
-pod_frame1 = Frame(pod_not)
-pod_frame2 = Frame(pod_not)
+pod_frame1 = Frame(pod_not, bg="#a7d9b2")
+pod_frame2 = Frame(pod_not, bg="#a7d9b2")
 pod_frame3 = Frame(pod_not, bg="#a7d9b2")
 pod_frame4 = Frame(pod_not, bg="#a7d9b2")
 
-pod_rab1 = Frame(pod_not2)
-pod_rab2 = Frame(pod_not2)
-pod_rab3 = Frame(pod_not2)
-pod_rab4 = Frame(pod_not2)
-pod_rab5 = Frame(pod_not2)
+pod_rab1 = Frame(pod_not2, bg="#a7d9b2")
+pod_rab2 = Frame(pod_not2, bg="#a7d9b2")
+pod_rab3 = Frame(pod_not2, bg="#a7d9b2")
+pod_rab4 = Frame(pod_not2, bg="#a7d9b2")
+pod_rab5 = Frame(pod_not2, bg="#a7d9b2")
 
 pod_not.add(pod_frame3, text="Регистрация")
 pod_not.add(pod_frame4, text="Вход")
@@ -58,7 +58,7 @@ pod_not2.add(pod_rab5, text="Все вакансии")
 pod_not.tab(pod_frame1, state='disabled') #кликабельность
 
 """ИЗОБРАЖЕНИЯ"""
-img_WOD1 = tkinter.PhotoImage(file='C:/Users/user/Downloads/WOD.png')
+img_WOD1 = tkinter.PhotoImage(file='C:/Users/Пользователь/Downloads/WOD.png')
 img_WOD = img_WOD1.subsample(20,20)
 
 """СОИСКАТЕЛЬ"""
@@ -138,16 +138,16 @@ def regs_usr():
     connect.commit()
 
 """ЗАПОЛНЕНИЕ РЕЗЮМЕ"""
-label_resum = Label(pod_frame1, text="Заполните резюме")
+label_resum = Label(pod_frame1, text="Заполните резюме", bg="#a7d9b2")
 label_resum.pack(padx = 100, pady=20)
 
-label_resum1 = Label(pod_frame1, text="Введитее навык ,например, PostgreSQL")
+label_resum1 = Label(pod_frame1, text="Введите навык, например, PostgreSQL", bg="#a7d9b2")
 label_resum1.pack()
 
 entry_resum1 = Entry(pod_frame1, width=30)
 entry_resum1.pack(pady=5)
 
-label_table_skills = Label(pod_frame1,text="↓Ваши навыки↓")
+label_table_skills = Label(pod_frame1,text="↓Ваши навыки↓", bg="#a7d9b2")
 label_table_skills.pack(pady=5)
 
 skills_table = ttk.Treeview(pod_frame1,columns="skills",show="headings")
@@ -221,7 +221,7 @@ def vhod():
             current_usr = res[0]
 
 """Вакансии"""
-canvas_vakans=Canvas(pod_frame2,bg="white")
+canvas_vakans=Canvas(pod_frame2,bg="#a7d9b2")
 scrolik_vakans=Scrollbar(pod_frame2,command=canvas_vakans.yview)
 
 canvas_vakans.configure(yscrollcommand=scrolik_vakans.set)
@@ -242,37 +242,45 @@ card.pack(fill=X,  ipadx=130)
 """показ всех вакансий соискателя"""
 def sois_vsevakans():
     curs = connect.cursor()
-    curs.execute('SELECT title, company, zp FROM job_openings')
+    curs.execute('SELECT id,title, company, zp FROM job_openings')
     res_vse=curs.fetchall()
     for vse in res_vse:
-        card_vserab1 = Frame(cars_cont, bg="white", pady=15, bd=1, relief="solid")  # здесь кладутся виджеты, собираемые в карточку
+        card_vserab1 = Frame(cars_cont, bg="#edd55a", pady=15, bd=1, relief="solid")  # здесь кладутся виджеты, собираемые в карточку
         card_vserab1.pack(fill=X, ipadx=130)
 
-        vsetitle0 = vse[0]
-        lablik_vakans = Label(card_vserab1, text=vsetitle0)
+        id_vse_sois = vse[0]
+
+        vsetitle0 = vse[1]
+        lablik_vakans = Label(card_vserab1, text=vsetitle0, bg="#edd55a")
         lablik_vakans.pack(anchor=NW)
-        vsetitle1 = vse[1]
-        lablik_vakans = Label(card_vserab1, text=vsetitle1)
+        vsetitle1 = vse[2]
+        lablik_vakans = Label(card_vserab1, text=vsetitle1, bg="#edd55a")
         lablik_vakans.pack(anchor=NW)
-        vsetitle2 = vse[2]
-        lablik_vakans = Label(card_vserab1, text=vsetitle2)
+        vsetitle2 = vse[3]
+        lablik_vakans = Label(card_vserab1, text=vsetitle2, bg="#edd55a")
         lablik_vakans.pack(anchor=NW)
+        psql_skills = """
+        SELECT  skill_name FROM necessary_skills WHERE job_id = %s"""
+        curs.execute(psql_skills, (id_vse_sois,))
+        itog_skills1 = curs.fetchall()
+        lablik_vakans_skill = Label(card_vserab1, text=itog_skills1, bg="#edd55a")
+        lablik_vakans_skill.pack()
 
 """Кнопка"""
 baton_vse = Button(pod_frame2, text="Увидеть все вакансии", command=sois_vsevakans)
-baton_vse.place(x=365,y=0)
+baton_vse.place(x=430,y=0)
 
 baton_finder1 = Button(pod_frame3, text="Зарегистрироваться", command=regs_usr)
 baton_finder1.config(bg="#a8f976")
 baton_finder1.pack(pady=20)
 
-baton_resum1 = Button(pod_frame1, text="Добавить навык", command=resume)
+baton_resum1 = Button(pod_frame1, text="Добавить навык", command=resume,bg="#a8f976")
 baton_resum1.pack(pady=10)
 
-baton_resum1 = Button(pod_frame4, text="Войти", command=vhod)
-baton_resum1.pack(pady=10)
+baton_vhod_sois = Button(pod_frame4, text="Войти", command=vhod,bg="#a8f976")
+baton_vhod_sois.pack(pady=10)
 
-label_daInet = Label(pod_frame4, text="", bg='#a7d9b2')
+label_daInet = Label(pod_frame4, text="", bg='#a7d9b2', fg="#f00")
 label_daInet.pack(pady=4)
 
 def zahod_v_resume(event):
@@ -286,41 +294,44 @@ pod_not.bind("<<NotebookTabChanged>>", zahod_v_resume)
 
 """РАБОТОДАТЕЛЬ"""
 """Регистрация работодателя"""
-label_rab_img1 = Label(pod_rab1, image=img_WOD)
+label_rab_img1 = Label(pod_rab1, image=img_WOD, bg="#a7d9b2")
 label_rab_img1.pack(anchor=NW)
 
-label_finder1_rab1 = Label(pod_rab1, text="Регистрация")
+label_finder1_rab1 = Label(pod_rab1, text="Регистрация", bg="#a7d9b2")
 label_finder1_rab1.pack(pady=10)
 
-label_finder2_rab2 = Label(pod_rab1, text="Фамилия")
+label_finder2_rab2 = Label(pod_rab1, text="Фамилия", bg="#a7d9b2")
 label_finder2_rab2.pack()
 entry_finder_rab1 = ttk.Entry(pod_rab1)
 entry_finder_rab1.pack(pady=5)
 
-label_finder3_rab3 = Label(pod_rab1, text="Имя")
+label_finder3_rab3 = Label(pod_rab1, text="Имя", bg="#a7d9b2")
 label_finder3_rab3.pack()
 entry_finder2_rab2 = ttk.Entry(pod_rab1)
 entry_finder2_rab2.pack(pady=5)
 
-label_finder4_rab4 = Label(pod_rab1, text="Отчество")
+label_finder4_rab4 = Label(pod_rab1, text="Отчество", bg="#a7d9b2")
 label_finder4_rab4.pack()
 entry_finder3_rab3 = ttk.Entry(pod_rab1)
 entry_finder3_rab3.pack(pady=5)
 
-label_finder5_rab5 = Label(pod_rab1, text="Номер телефона")
+label_finder5_rab5 = Label(pod_rab1, text="Номер телефона", bg="#a7d9b2")
 label_finder5_rab5.pack()
 entry_finder4_rab4 = ttk.Entry(pod_rab1)
 entry_finder4_rab4.pack(pady=5)
 
-label_finder6_rab6 = Label(pod_rab1, text="Электронная почта")
+label_finder6_rab6 = Label(pod_rab1, text="Электронная почта", bg="#a7d9b2")
 label_finder6_rab6.pack()
 entry_finder5_rab5 = ttk.Entry(pod_rab1)
 entry_finder5_rab5.pack(pady=5)
 
-label_finder7_rab7 = Label(pod_rab1, text="Пароль")
+label_finder7_rab7 = Label(pod_rab1, text="Пароль", bg="#a7d9b2")
 label_finder7_rab7.pack()
 entry_finder6_rab6 = ttk.Entry(pod_rab1)
 entry_finder6_rab6.pack(pady=5)
+
+label_finder8_rab8 = Label(pod_rab1, text="", bg="#a7d9b2")
+label_finder8_rab8.pack()
 
 current_rab = None
 """Добавка данных в рег. бланк работодателя"""
@@ -351,25 +362,26 @@ def regs_rab():
     entry_finder6_rab6.delete(0, 'end')
 
     current_rab = curs.fetchone()[0]
+    label_finder8_rab8.config(text="Вы успешно зарегистрировались ✅")
     connect.commit()
 
 """Вход в систему со стороны работодателя"""
-label_vhod_rab = Label(pod_rab2, text="Войти")
+label_vhod_rab = Label(pod_rab2, text="Войти", bg="#a7d9b2")
 label_vhod_rab.pack(pady=15)
 
-label_vhod_rab1 = Label(pod_rab2, text="Введите имя")
+label_vhod_rab1 = Label(pod_rab2, text="Введите имя", bg="#a7d9b2")
 label_vhod_rab1.pack(pady=5)
 
 entry_vhod_rab = ttk.Entry(pod_rab2)
 entry_vhod_rab.pack(pady=2)
 
-label_vhod_rab2 = Label(pod_rab2, text="Введите пароль")
+label_vhod_rab2 = Label(pod_rab2, text="Введите пароль", bg="#a7d9b2")
 label_vhod_rab2.pack(pady=5)
 
 entry_vhod_rab1 = ttk.Entry(pod_rab2)
 entry_vhod_rab1.pack(pady=2)
 
-lablik_rab_vhod1 = Label(pod_rab2, text="")
+lablik_rab_vhod1 = Label(pod_rab2, text="", bg="#a7d9b2")
 lablik_rab_vhod1.pack(pady=2)
 
 def vhod_rab():
@@ -395,22 +407,22 @@ def vhod_rab():
             current_rab = res[0]
 
 """Создание вакансии"""
-label_vakans = Label(pod_rab3,text="Здесь вы создаёте свои вакансии")
+label_vakans = Label(pod_rab3,text="Здесь вы создаёте свои вакансии", bg="#a7d9b2")
 label_vakans.pack(pady=15)
 
-label_vakans1 = Label(pod_rab3,text="Впишите название вакансии")
+label_vakans1 = Label(pod_rab3,text="Впишите название вакансии", bg="#a7d9b2")
 label_vakans1.pack(pady=1)
 
 name_vakans1 = ttk.Entry(pod_rab3)
 name_vakans1.pack(pady=2)
 
-label_vakans2 = Label(pod_rab3, text="Название компании")
+label_vakans2 = Label(pod_rab3, text="Название компании", bg="#a7d9b2")
 label_vakans2.pack(pady=1)
 
 name_comapany2 = ttk.Entry(pod_rab3)
 name_comapany2.pack(pady=2)
 
-label_vakans4 = Label(pod_rab3, text="Зарплата")
+label_vakans4 = Label(pod_rab3, text="Зарплата", bg="#a7d9b2")
 label_vakans4.pack(pady=1)
 
 zp_rab1 = ttk.Entry(pod_rab3, width=30)
@@ -427,10 +439,10 @@ def create_vakans():
     zp=zp_rab1.get().strip()
 
     if current_rab is None:
-        label_vakans4.config(text="Авторизация прежде всего")
+        label_vakans44.config(text="Авторизация прежде всего")
         return
     if not title or not company or not zp:
-        label_vakans4.config(text="Поля не должны быть пустыми")
+        label_vakans44.config(text="Поля не должны быть пустыми")
         return
 
     psql_job = """
@@ -449,19 +461,19 @@ def create_vakans():
 
 
 """Кнопки (работодатель)"""
-baton_vakans_reg1 = Button(pod_rab3, text="Создать вакансию", command=create_vakans)
+baton_vakans_reg1 = Button(pod_rab3, text="Создать вакансию", command=create_vakans,bg="#a8f976")
 baton_vakans_reg1.pack(pady=2)
 
-space_vakans1 = Label(pod_rab3, text="") # пробел между виджетами
+space_vakans1 = Label(pod_rab3, text="", bg="#a7d9b2") # пробел между виджетами
 space_vakans1.pack(pady=10)
 
-label_vakans3 = Label(pod_rab3, text="Какие навыки требуются?")
+label_vakans3 = Label(pod_rab3, text="Какие навыки требуются?", bg="#a7d9b2")
 label_vakans3.pack(pady=2)
 
 skills_rab1 = ttk.Entry(pod_rab3, width=30)
 skills_rab1.pack(pady=1)
 
-label_vakans6 = Label(pod_rab3, text="Из списка выберите ту таблицу, в которую добавите навык")
+label_vakans6 = Label(pod_rab3, text="Из списка выберите ту таблицу, в которую добавите навык", bg="#a7d9b2")
 label_vakans6.pack(pady=2)
 
 vakans=[]
@@ -472,7 +484,7 @@ rab_vakans_box.pack(pady=2)
 def ids_vak():
     global current_rab, vakans, vakans_ids
     if current_rab is None:
-        label_vakans4.config(text="Авторизация прежде всего")
+        label_vakans44.config(text="Авторизация прежде всего")
         return
     curs = connect.cursor()
     zapros = f"""SELECT id, title FROM job_openings WHERE employer_id = {current_rab}"""
@@ -490,7 +502,7 @@ def ids_vak():
 def add_skill_on_vakans(event=None):
     global current_rab,job_id
     if current_rab is None:
-        label_vakans4.config(text="Авторизация прежде всего")
+        label_vakans44.config(text="Авторизация прежде всего")
         return
     curs = connect.cursor()
     seceted_index = rab_vakans_box.current() # возвращает порядковый номер выбранной строки
@@ -502,17 +514,17 @@ def add_skill_on_vakans(event=None):
     connect.commit()
 rab_vakans_box.bind("<<ComboboxSelected>>", add_skill_on_vakans)
 
-baton_vakans_reg1 = Button(pod_rab3, text="Добавить навык к вакансии", command=add_skill_on_vakans)
+baton_vakans_reg1 = Button(pod_rab3, text="Добавить навык к вакансии", command=add_skill_on_vakans,bg="#a8f976")
 baton_vakans_reg1.pack(pady=2)
 
-baton_vakans_reg2 = Button(pod_rab3, text="Увидеть вакансии", command=ids_vak)
+baton_vakans_reg2 = Button(pod_rab3, text="Увидеть вакансии", command=ids_vak,bg="#a8f976")
 baton_vakans_reg2.pack(pady=2)
 
-label_vakans4 = Label(pod_rab3, text="")
-label_vakans4.pack(pady=2)
+label_vakans44 = Label(pod_rab3, text="", bg="#a7d9b2", fg="#f00")
+label_vakans44.pack(pady=2)
 
 """МОИ ВАКАНСИИ"""
-canvas_vakans_rab1=Canvas(pod_rab4,bg="white")
+canvas_vakans_rab1=Canvas(pod_rab4,bg="#a7d9b2")
 scrolik_vakans_rab1=Scrollbar(pod_rab4,command=canvas_vakans_rab1.yview)
 
 canvas_vakans_rab1.configure(yscrollcommand=scrolik_vakans_rab1.set)
@@ -538,28 +550,28 @@ def add_tabl_my_vakans():
 
     """добавляем название, компанию и зп вакансии"""
     for word in res:
-        card_rab1 = Frame(cars_cont_rab1, bg="white", pady=15, bd=1,relief="solid")  # здесь кладутся виджеты, собираемые в карточку
+        card_rab1 = Frame(cars_cont_rab1, bg="#edd55a", pady=15, bd=1,relief="solid")  # здесь кладутся виджеты, собираемые в карточку
         card_rab1.pack(fill=X, ipadx=98)
         id=word[0]
         title0 = word[1]
-        lablik_vakans = Label(card_rab1,text=title0)
+        lablik_vakans = Label(card_rab1,text=title0, bg="#edd55a")
         lablik_vakans.pack(anchor=NW)
         title1 = word[2]
-        lablik_vakans = Label(card_rab1, text=title1)
+        lablik_vakans = Label(card_rab1, text=title1, bg="#edd55a")
         lablik_vakans.pack(anchor=NW)
         title2 = word[3]
-        lablik_vakans = Label(card_rab1, text=title2)
+        lablik_vakans = Label(card_rab1, text=title2, bg="#edd55a")
         lablik_vakans.pack(anchor=NW)
         """к этой же вакансии прикручиваем скилы"""
         psql_skills = """
         SELECT  skill_name FROM necessary_skills WHERE job_id = %s"""
         curs.execute(psql_skills,(id,))
         itog_skills1 = curs.fetchall()
-        lablik_vakans_skill = Label(card_rab1, text=itog_skills1)
+        lablik_vakans_skill = Label(card_rab1, text=itog_skills1, bg="#edd55a")
         lablik_vakans_skill.pack()
 
 """ВСЕ ВАКАНСИИ"""
-canvas_vsevakans_rab1=Canvas(pod_rab5,bg="white")
+canvas_vsevakans_rab1=Canvas(pod_rab5,bg="#a7d9b2")
 scrolik_vsevakans_rab1=Scrollbar(pod_rab5,command=canvas_vsevakans_rab1.yview)
 
 canvas_vsevakans_rab1.configure(yscrollcommand=scrolik_vsevakans_rab1.set)
@@ -576,28 +588,38 @@ scrolik_vsevakans_rab1.pack(side="right", fill="y")
 
 """показ всех вакансий"""
 def vsevakans():
+    global current_rab
     curs = connect.cursor()
-    curs.execute('SELECT title, company, zp FROM job_openings')
+    curs.execute('SELECT id,title, company, zp FROM job_openings')
     res_vse=curs.fetchall()
     for vse in res_vse:
-        card_vserab1 = Frame(cars_vsecont_rab1, bg="white", pady=15, bd=1, relief="solid")  # здесь кладутся виджеты, собираемые в карточку
+        card_vserab1 = Frame(cars_vsecont_rab1, bg="#edd55a", pady=15, bd=1, relief="solid")  # здесь кладутся виджеты, собираемые в карточку
         card_vserab1.pack(fill=X, ipadx=130)
 
-        vsetitle0 = vse[0]
-        lablik_vakans = Label(card_vserab1, text=vsetitle0)
+        id_vse = vse[0] # id тут
+
+        vsetitle0 = vse[1]
+        lablik_vakans = Label(card_vserab1, text=vsetitle0, bg="#edd55a")
         lablik_vakans.pack(anchor=NW)
-        vsetitle1 = vse[1]
-        lablik_vakans = Label(card_vserab1, text=vsetitle1)
+        vsetitle1 = vse[2]
+        lablik_vakans = Label(card_vserab1, text=vsetitle1, bg="#edd55a")
         lablik_vakans.pack(anchor=NW)
-        vsetitle2 = vse[2]
-        lablik_vakans = Label(card_vserab1, text=vsetitle2)
+        vsetitle2 = vse[3]
+        lablik_vakans = Label(card_vserab1, text=vsetitle2, bg="#edd55a")
         lablik_vakans.pack(anchor=NW)
+        psql_skills = """
+        SELECT  skill_name FROM necessary_skills WHERE job_id = %s"""
+        curs.execute(psql_skills,(id_vse,))
+        itog_skills1 = curs.fetchall()
+        lablik_vakans_skill = Label(card_vserab1, text=itog_skills1, bg="#edd55a")
+        lablik_vakans_skill.pack()
+
 
 """Баттонсы"""
 baton_vse = Button(pod_rab5, text="Увидеть все вакансии", command=vsevakans)
-baton_vse.place(x=365,y=0)
+baton_vse.place(x=430,y=0)
 
-baton_rab_reg1 = Button(pod_rab1, text="Зарегистрироваться", command=regs_rab)
+baton_rab_reg1 = Button(pod_rab1, text="Зарегистрироваться", command=regs_rab,bg="#a8f976")
 baton_rab_reg1.pack(pady=20)
 
 baton_vhod_rab1 = Button(pod_rab2, text="Войти", command=vhod_rab)
