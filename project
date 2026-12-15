@@ -9,7 +9,7 @@ win = Tk()
 win.title("wod")
 win.geometry("500x500")
 
-connect=ps.connect(dbname="WOD",
+connect=ps.connect(dbname="wod",
                  host="127.0.0.1",
                  user="postgres",
                  password="110299",
@@ -58,7 +58,7 @@ pod_not2.add(pod_rab5, text="Все вакансии")
 pod_not.tab(pod_frame1, state='disabled') #кликабельность
 
 """ИЗОБРАЖЕНИЯ"""
-img_WOD1 = tkinter.PhotoImage(file='C:/Users/Пользователь/Downloads/WOD.png')
+img_WOD1 = tkinter.PhotoImage(file='C:/Users/user/Downloads/WOD.png')
 img_WOD = img_WOD1.subsample(20,20)
 
 """СОИСКАТЕЛЬ"""
@@ -210,7 +210,7 @@ def vhod():
     res = curs.fetchone()
 
     if res is None:
-        label_daInet.config(text="Ошибка в имени или пароле")
+        label_daInet.config(text="Ошибка в имени или пароле",fg="#f00")
 
     else:
         name_zapros = res[2]
@@ -280,7 +280,7 @@ baton_resum1.pack(pady=10)
 baton_vhod_sois = Button(pod_frame4, text="Войти", command=vhod,bg="#a8f976")
 baton_vhod_sois.pack(pady=10)
 
-label_daInet = Label(pod_frame4, text="", bg='#a7d9b2', fg="#f00")
+label_daInet = Label(pod_frame4, text="", bg='#a7d9b2')
 label_daInet.pack(pady=4)
 
 def zahod_v_resume(event):
@@ -396,13 +396,13 @@ def vhod_rab():
     res = curs.fetchone()
 
     if res is None:
-        lablik_rab_vhod1.config(text="Ошибка в имени или пароле")
+        lablik_rab_vhod1.config(text="Ошибка в имени или пароле", fg="#f00")
 
     else:
         name_zapros = res[2]
         password_zapros = res[6]
         if name_zapros == name and password_zapros == password:
-            lablik_rab_vhod1.config(text="Вы успешно вошли")
+            lablik_rab_vhod1.config(text="Вы успешно вошли", fg="black")
             #pod_not.tab(pod_rab2, state='normal')
             current_rab = res[0]
 
@@ -622,7 +622,7 @@ baton_vse.place(x=430,y=0)
 baton_rab_reg1 = Button(pod_rab1, text="Зарегистрироваться", command=regs_rab,bg="#a8f976")
 baton_rab_reg1.pack(pady=20)
 
-baton_vhod_rab1 = Button(pod_rab2, text="Войти", command=vhod_rab)
+baton_vhod_rab1 = Button(pod_rab2, text="Войти", command=vhod_rab,bg="#a8f976")
 baton_vhod_rab1.pack(pady=20)
 
 baton_my_vakans1 = Button(pod_rab4, text="Увидеть мои вакансии", command=add_tabl_my_vakans)
